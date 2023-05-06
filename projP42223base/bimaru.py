@@ -105,6 +105,25 @@ class Bimaru(Problem):
 
 
 if __name__ == "__main__":
+
+    with open("instance01.txt") as f:
+        rows = f.readline().replace("\n", "").split("\t")
+        rows.pop(0)
+        rows = [eval(x) for x in rows]
+        
+        columns = f.readline().replace("\n", "").split("\t")
+        columns.pop(0)
+        columns = [eval(x) for x in columns]
+        
+        hints = []
+        for x in range(int(f.readline())):
+            hint = f.readline().replace("\n", "").split("\t")
+            hint.pop(0)
+            hint = [eval(hint[x]) for x in range(2)] + [hint[2]]
+            hints += [hint]
+            
+        print(rows, "\n" ,columns, "\n",hints)
+        
     # TODO:
     # Ler o ficheiro do standard input,
     # Usar uma técnica de procura para resolver a instância,
