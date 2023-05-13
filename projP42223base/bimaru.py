@@ -7,6 +7,7 @@
 # 00000 Nome2
 
 import sys
+from uu import Error
 from search import (
     Problem,
     Node,
@@ -16,6 +17,11 @@ from search import (
     greedy_search,
     recursive_best_first_search,
 )
+
+#------- Global Variables -------#
+
+LIM_MIN = 0
+LIM_MAX = 9
 
 
 class BimaruState:
@@ -35,25 +41,55 @@ class BimaruState:
 class Board:
     """Representação interna de um tabuleiro de Bimaru."""
 
+    def __init__(self) -> None:
+        self.rows = []
+        self.columns = []
+        self.config = []
+
     def get_value(self, row: int, col: int) -> str:
         """Devolve o valor na respetiva posição do tabuleiro."""
-        # TODO
-        pass
+        if row == 0 or col == 0 or self.config[row][col] == ".":
+            return None
+        else:
+            return self.config[row][col]
 
-    def adjacent_vertical_values(self, row: int, col: int) -> (str, str):
+    def adjacent_vertical_values(self, row: int, col: int) -> (str, str):       # Qnd sai fora dos limites, queres meter "Out of Bonds"? (De momento esta "None")
         """Devolve os valores imediatamente acima e abaixo,
-        respectivamente."""
-        # TODO
-        pass
+        respectivamente.
+        -> Tuplo = (acima, baixo)"""
+        if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
+            if row == LIM_MIN:
+                return (None, self.config[row+1][col])
+            elif row == LIM_MAX:
+                return (self.config[row-1][col], None)
+            else:
+                return (self.config[row-1][col], self.config[row+1][col])
+        else:
+            return Error
 
-    def adjacent_horizontal_values(self, row: int, col: int) -> (str, str):
+    def adjacent_horizontal_values(self, row: int, col: int) -> (str, str):       # Qnd sai fora dos limites, queres meter "Out of Bonds"? (De momento esta "None")
         """Devolve os valores imediatamente à esquerda e à direita,
-        respectivamente."""
-        # TODO
-        pass
+        respectivamente.
+        -> Tuplo = (esquerda, direita)"""
+        if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
+            if col == LIM_MIN:
+                return (None, self.config[row][col+1])
+            elif col == LIM_MAX:
+                return (self.config[row][col-1], None)
+            else:
+                return (self.config[row][col-1], self.config[row][col+1])
+        else:
+            return Error
+
+    def __str__(self) -> str:
+        for x in range (10):
+            for y in range (10):
+                print(self.config[x][y], end="")
+            print("\n")
+
 
     @staticmethod
-    def parse_instance():
+    def parse_instance():        
         """Lê o test do standard input (stdin) que é passado como argumento
         e retorna uma instância da classe Board.
 
@@ -63,11 +99,50 @@ class Board:
             > from sys import stdin
             > line = stdin.readline().split()
         """
-        # TODO
-        pass
+        rows = sys.stdin.readline().replace("\n", "").split("\t")
+        rows.pop(0)
+        rows = [eval(x) for x in rows]
+        
+        columns = sys.stdin.readline().replace("\n", "").split("\t")
+        columns.pop(0)
+        columns = [eval(x) for x in columns]
+        
+        max = int(sys.stdin.readline())
+
+        config = [[".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."]]
+        
+        for i in range(max):
+            hint = sys.stdin.readline().replace("\n", "").split("\t")
+            config[int(hint[1])][int(hint[2])] = hint[3]
+        
+        inputBoard = Board
+        inputBoard.rows = rows
+        inputBoard.columns = columns
+        inputBoard.config = config
+
+        return inputBoard      
+
+
 
     # TODO: outros metodos da classe
 
+    """  
+        hints = []
+        for x in range(int(sys.stdin.readline())):
+            hint = sys.stdin.readline().replace("\n", "").split("\t")
+            hint.pop(0)
+            hint = [eval(hint[x]) for x in range(2)] + [hint[2]]
+            hints += [hint]
+    """
 
 class Bimaru(Problem):
     def __init__(self, board: Board):
@@ -105,27 +180,23 @@ class Bimaru(Problem):
 
 
 if __name__ == "__main__":
+    
+    board = Board
+    board.parse_instance()
+    board.__str__(board)
+    print()
+    print("Rows list:    ", board.rows)
+    print("Columns list: ", board.columns)
+    print()
+    print("Get value function: ", board.get_value(board, 1, 6))
+    print("\nGet adjacent values:")
+    print("Vertical: ", board.adjacent_vertical_values(board, 8, 5))
+    print("Horizontal: ", board.adjacent_horizontal_values(board, 8, 9))
 
-    with open("instance01.txt") as f:
-        rows = f.readline().replace("\n", "").split("\t")
-        rows.pop(0)
-        rows = [eval(x) for x in rows]
-        
-        columns = f.readline().replace("\n", "").split("\t")
-        columns.pop(0)
-        columns = [eval(x) for x in columns]
-        
-        hints = []
-        for x in range(int(f.readline())):
-            hint = f.readline().replace("\n", "").split("\t")
-            hint.pop(0)
-            hint = [eval(hint[x]) for x in range(2)] + [hint[2]]
-            hints += [hint]
-            
-        print(rows, "\n" ,columns, "\n",hints)
-        
+
+
     # TODO:
-    # Ler o ficheiro do standard input,
+    # Ler o ficheiro do standard input, **DONE**
     # Usar uma técnica de procura para resolver a instância,
     # Retirar a solução a partir do nó resultante,
     # Imprimir para o standard output no formato indicado.
