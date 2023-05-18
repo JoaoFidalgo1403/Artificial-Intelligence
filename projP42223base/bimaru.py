@@ -22,13 +22,35 @@ from search import (
     recursive_best_first_search,
 )
 
+"""
+GUIDE:
+
+1. Global Variables
+2. BimaruState
+3. Board
+4. Bimaru(Problem)
+5. Main
+
+"""
+
+
 #------- Global Variables -------#
 
 LIM_MIN = 0
 LIM_MAX = 9
+
 COMPLETED = 11
+
 HORIZONTAL = 0
 VERTICAL = 1
+
+ROW = 3
+COLUMN = 4
+
+
+#===================================#
+#------------BIMARUSTATE------------#
+#===================================#
 
 
 class BimaruState:
@@ -43,41 +65,39 @@ class BimaruState:
         return self.id < other.id
     
     def vertical_4(self, x, y):
-        self.board.insertTile(self.board, x, y, 4, VERTICAL)
+        self.board.insertBoat(self.board, x, y, 4, VERTICAL)
         self.board.clear(self.board)
 
     def horizontal_4(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, 4, HORIZONTAL)
+        self.board.insertBoat(self.board, x, y, 4, HORIZONTAL)
         self.board.clear(self.board)
 
     def vertical_3(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, 3, VERTICAL)
+        self.board.insertBoat(self.board, x, y, 3, VERTICAL)
         self.board.clear(self.board)
      
-
     def horizontal_3(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, 3, HORIZONTAL)
+        self.board.insertBoat(self.board, x, y, 3, HORIZONTAL)
         self.board.clear(self.board)
         
-
     def vertical_2(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, 2, VERTICAL)
+        self.board.insertBoat(self.board, x, y, 2, VERTICAL)
         self.board.clear(self.board)
         
-
     def horizontal_2(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, 2, HORIZONTAL)
+        self.board.insertBoat(self.board, x, y, 2, HORIZONTAL)
         self.board.clear(self.board)
-
-        
 
     def insert_1(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, 1, VERTICAL)
+        self.board.insertBoat(self.board, x, y, 1, VERTICAL)
         self.board.clear(self.board)
     
-        
-
     # TODO: outros metodos da classe
+
+
+#=============================#
+#------------BOARD------------#
+#=============================#
 
 
 class Board:
@@ -122,6 +142,7 @@ class Board:
                 return (self.get_value(self, row-1,col), self.get_value(self, row+1,col))
         else:
             return Error
+        
 
     def __str__(self) -> str:
         for x in range (10):
@@ -132,7 +153,8 @@ class Board:
                     print(self.get_value(self, x, y), end="")
             print("\n")
 
-    def insertTile(self, x:int, y:int, length:int, orientation:int):
+
+    def insertBoat(self, x:int, y:int, length:int, orientation:int):
         if orientation == VERTICAL:
             for i in range(length):
                 if self.config[x+i][y] == None:
@@ -170,28 +192,36 @@ class Board:
             
             self.clear_around(self, x, y, length, HORIZONTAL) 
 
-
-    def decrease_space(self, x:int, y:int):
-        self.rows[x] -= 1
-        self.columns[y] -= 1
-
     
 
-#EM VEZ DE CHECKAR TUDO, E PARA CHECKAR SO AS LINHAS E COLUNAS QUE O BARCO ATRAVESSA
-    def clear(self):
-        for i in range(10):
-            if self.rows[i] == 0:
-                self.rows[i] = COMPLETED
-                for j in range(10):
-                    if self.get_value(self, i, j) == None:
-                        self.config[i][j] = "."
-                        
-            if self.columns[i] == 0:
-                self.columns[i] = COMPLETED
-                for j in range(10):
-                    if self.get_value(self, j, i) == None:
-                        self.config[j][i] = "."
-                
+    def clearRC(self, n:int, type:int):
+        if type == ROW:
+            for i in range(10):
+                if (self.config[n][i] == None):
+                    self.config[n][i] = "."
+        elif type == COLUMN:
+            for i in range(10):
+                if (self.config[i][n] == None):
+                    self.config[i][n] = "."
+        else:
+            raise NotImplementedError
+
+    def decrease_value(self, x:int, y:int):
+        self.rows[x] -= 1
+        self.columns[y] -= 1
+        self.verify_complete(x, ROW)
+        self.verify_complete(y, COLUMN)
+
+    def verify_complete(self, n:int, type:int):
+        if (type == ROW and self.rows[n] == 0):
+            self.rows[n] = COMPLETED
+            self.clearRC(self, n, ROW)
+        elif (type == COLUMN and self.columns[n] == 0):
+            self.columns[n] = COMPLETED
+            self.clearRC(self, n, COLUMN)
+        
+
+
     def clear_around(self, x:int, y:int, length:int, orientation:int):
         if orientation == HORIZONTAL:
             for i in range(3):
@@ -204,11 +234,6 @@ class Board:
                 for j in range(3):
                     if(self.get_value(self,x+i-1, y+j-1) == None):
                         self.config[x+i-1][y+j-1] = "."
-
-
-        
-
-    
 
 
     @staticmethod
@@ -245,43 +270,46 @@ class Board:
         
         for i in range(max):
             hint = sys.stdin.readline().replace("\n", "").split("\t")
-            config[int(hint[1])][int(hint[2])] = hint[3]
-        
+            hint[1] = int(hint[1])
+            hint[2] = int(hint[2])
+            if (hint[3] != "W" ):
+                rows[hint[1]] -= 1
+                columns[hint[2]] -= 1
+            config[hint[1]][hint[2]] = hint[3]
+            # add clear_around()
+
         inputBoard = Board
         inputBoard.rows = rows
         inputBoard.columns = columns
         inputBoard.config = config
 
+        for i in range(10):
+            inputBoard.verify_complete(inputBoard, i, ROW)
+        for j in range(10):
+            inputBoard.verify_complete(inputBoard, j, COLUMN)
+        
         return inputBoard      
 
 
 
     # TODO: outros metodos da classe
 
-    """  
-        hints = []
-        for x in range(int(sys.stdin.readline())):
-            hint = sys.stdin.readline().replace("\n", "").split("\t")
-            hint.pop(0)
-            hint = [eval(hint[x]) for x in range(2)] + [hint[2]]
-            hints += [hint]
-    """
+#=======================================#
+#------------BIMARU(PROBLEM)------------#
+#=======================================#
 
 class Bimaru(Problem):
     def __init__(self, board: Board):
         """O construtor especifica o estado inicial."""
         self.initial = BimaruState(board)
-
-        
+        self.board = board        
         # TODO
-        pass
 
     def actions(self, state: BimaruState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
-        return ["horizontal_four", "vertical_four", "horizontal_three", "vertical_three", "horizontal_two", "vertical_two", "horizontal_one", "vertical_one"]
+        return ["horizontal_four", "vertical_four", "horizontal_three", "vertical_three", "horizontal_two", "vertical_two", "circle"]
         # TODO
-        pass
 
     def result(self, state: BimaruState, action):
         """Retorna o estado resultante de executar a 'action' sobre
@@ -300,12 +328,9 @@ class Bimaru(Problem):
             return state.horizontal_2()
         elif action == "vertical_two" :
             return state.vertical_2()
-        elif action == "horizontal_one":
-            return state.horizontal_1()
-        elif action == "vertical_one" :
-            return state.vertical_1()
+        elif action == "circle":
+            return state.insert_1()
         # TODO
-        pass
 
     def goal_test(self, state: BimaruState):
         """Retorna True se e só se o estado passado como argumento é
@@ -317,7 +342,6 @@ class Bimaru(Problem):
         return True
 
         # TODO
-        pass
 
     def h(self, node: Node):
         """Função heuristica utilizada para a procura A*."""
@@ -327,8 +351,34 @@ class Bimaru(Problem):
     # TODO: outros metodos da classe
 
 
+#============================#
+#------------MAIN------------#
+#============================#
+
+
 if __name__ == "__main__":
-    
+
+    board = Board
+    board.parse_instance()
+
+    for i in range(10):
+        print(board.config[i])
+
+    print()
+    print("Rows list:    ", board.rows)
+    print("Columns list: ", board.columns)
+    print()
+    print("Get value function: ", board.get_value(board, 1, 6))
+    print("\nGet adjacent values:")
+    print("Vertical: ", board.adjacent_vertical_values(board, 8, 5))
+    print("Horizontal: ", board.adjacent_horizontal_values(board, 8, 9))
+
+    problem = Bimaru(board)
+
+    """
+    solution_node = breadth_first_tree_search(problem)
+
+    solution_node.board.__str__(solution_node.board)
     board = Board
     board.parse_instance()
     state = BimaruState(board)
@@ -347,7 +397,7 @@ if __name__ == "__main__":
     print("\nGet adjacent values:")
     print("Vertical: ", board.adjacent_vertical_values(board, 8, 5))
     print("Horizontal: ", board.adjacent_horizontal_values(board, 8, 9))
-
+    """
 
 
     # TODO:
