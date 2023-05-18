@@ -84,8 +84,29 @@ class Board:
     def __str__(self) -> str:
         for x in range (10):
             for y in range (10):
+                if self.config[x][y] == None:
+                    print(".", end="")
                 print(self.config[x][y], end="")
             print("\n")
+
+    def horizontal_4():
+        pass
+
+    def vertical_4():
+        pass
+    def horizontal_3():
+        pass
+    def vertical_3():
+        pass
+    def horizontal_2():
+        pass
+    def vertical_2():
+        pass
+    def vertical_1():
+        pass
+    def horizontal_1():
+        pass
+        
 
 
     @staticmethod
@@ -109,16 +130,16 @@ class Board:
         
         max = int(sys.stdin.readline())
 
-        config = [[".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
-                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
-                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
-                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
-                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
-                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
-                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
-                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
-                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
-                  [".", ".", ".", ".", ".", ".", ".", ".", ".", "."]]
+        config = [[None, None, None, None, None, None, None, None, None, None],
+                  [None, None, None, None, None, None, None, None, None, None],
+                  [None, None, None, None, None, None, None, None, None, None],
+                  [None, None, None, None, None, None, None, None, None, None],
+                  [None, None, None, None, None, None, None, None, None, None],
+                  [None, None, None, None, None, None, None, None, None, None],
+                  [None, None, None, None, None, None, None, None, None, None],
+                  [None, None, None, None, None, None, None, None, None, None],
+                  [None, None, None, None, None, None, None, None, None, None],
+                  [None, None, None, None, None, None, None, None, None, None]]
         
         for i in range(max):
             hint = sys.stdin.readline().replace("\n", "").split("\t")
@@ -147,12 +168,16 @@ class Board:
 class Bimaru(Problem):
     def __init__(self, board: Board):
         """O construtor especifica o estado inicial."""
+        self.initial = BimaruState(board)
+
+        
         # TODO
         pass
 
     def actions(self, state: BimaruState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
+        return ["horizontal_four", "vertical_four", "horizontal_three", "vertical_three", "horizontal_two", "vertical_two", "horizontal_one", "vertical_one"]
         # TODO
         pass
 
@@ -161,6 +186,22 @@ class Bimaru(Problem):
         'state' passado como argumento. A ação a executar deve ser uma
         das presentes na lista obtida pela execução de
         self.actions(state)."""
+        if action == "horizontal_four":
+            return state.horizontal_4()
+        elif action == "vertical_four":
+            return state.vertical_4()
+        elif action == "horizontal_three":
+            return state.horizontal_3()
+        elif action == "vertical_three" :
+            return state.vertical_3()
+        elif action == "horizontal_two":
+            return state.horizontal_2()
+        elif action == "vertical_two" :
+            return state.vertical_2()
+        elif action == "horizontal_one":
+            return state.horizontal_1()
+        elif action == "vertical_one" :
+            return state.vertical_1()
         # TODO
         pass
 
