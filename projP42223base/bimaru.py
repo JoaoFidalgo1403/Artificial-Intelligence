@@ -34,6 +34,24 @@ class BimaruState:
 
     def __lt__(self, other):
         return self.id < other.id
+    
+    def horizontal_4():
+        pass
+    def vertical_4():
+        pass
+    def horizontal_3():
+        pass
+    def vertical_3():
+        pass
+    def horizontal_2():
+        pass
+    def vertical_2():
+        pass
+    def horizontal_1():
+        pass
+    def vertical_1():
+        pass
+        
 
     # TODO: outros metodos da classe
 
@@ -48,7 +66,7 @@ class Board:
 
     def get_value(self, row: int, col: int) -> str:
         """Devolve o valor na respetiva posição do tabuleiro."""
-        if row == 0 or col == 0 or self.config[row][col] == ".":
+        if row > 9 or col > 9 or self.config[row][col] == ".":
             return None
         else:
             return self.config[row][col]
@@ -59,11 +77,11 @@ class Board:
         -> Tuplo = (acima, baixo)"""
         if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
             if row == LIM_MIN:
-                return (None, self.config[row+1][col])
+                return (None, self.get_value(self, row+1,col))
             elif row == LIM_MAX:
-                return (self.config[row-1][col], None)
+                return (self.get_value(self, row-1,col), None)
             else:
-                return (self.config[row-1][col], self.config[row+1][col])
+                return (self.get_value(self, row-1,col), self.get_value(self, row+1,col))
         else:
             return Error
 
@@ -73,40 +91,24 @@ class Board:
         -> Tuplo = (esquerda, direita)"""
         if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
             if col == LIM_MIN:
-                return (None, self.config[row][col+1])
+                return (None, self.get_value(self, row+1,col))
             elif col == LIM_MAX:
-                return (self.config[row][col-1], None)
+                return (self.get_value(self, row-1,col), None)
             else:
-                return (self.config[row][col-1], self.config[row][col+1])
+                return (self.get_value(self, row-1,col), self.get_value(self, row+1,col))
         else:
             return Error
 
     def __str__(self) -> str:
         for x in range (10):
             for y in range (10):
-                if self.config[x][y] == None:
+                if (self.get_value(self, x, y) == None):
                     print(".", end="")
-                print(self.config[x][y], end="")
+                else:
+                    print(self.get_value(self, x, y), end="")
             print("\n")
 
-    def horizontal_4():
-        pass
-
-    def vertical_4():
-        pass
-    def horizontal_3():
-        pass
-    def vertical_3():
-        pass
-    def horizontal_2():
-        pass
-    def vertical_2():
-        pass
-    def vertical_1():
-        pass
-    def horizontal_1():
-        pass
-        
+    
 
 
     @staticmethod
