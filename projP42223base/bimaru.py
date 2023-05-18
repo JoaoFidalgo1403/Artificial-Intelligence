@@ -1,3 +1,6 @@
+#FAZER AS LINHAS E AS COLUNAS A 0 FICAREM CHEIAS DE AGUA.
+
+
 # bimaru.py: Template para implementação do projeto de Inteligência Artificial 2022/2023.
 # Devem alterar as classes e funções neste ficheiro de acordo com as instruções do enunciado.
 # Além das funções e classes já definidas, podem acrescentar outras que considerem pertinentes.
@@ -6,6 +9,7 @@
 # 00000 Nome1
 # 00000 Nome2
 
+import numpy as np
 import sys
 from uu import Error
 from search import (
@@ -35,22 +39,70 @@ class BimaruState:
     def __lt__(self, other):
         return self.id < other.id
     
-    def horizontal_4():
-        pass
-    def vertical_4():
-        pass
-    def horizontal_3():
-        pass
-    def vertical_3():
-        pass
-    def horizontal_2():
-        pass
-    def vertical_2():
-        pass
-    def horizontal_1():
-        pass
-    def vertical_1():
-        pass
+    def vertical_4(self, x, y):
+        self.insertTile(x, y, "t")
+        self.insertTile(x+1, y, "m")
+        self.insertTile(x+2, y, "m")
+        self.insertTile(x+3, y, "b")
+        for i in range(6):
+            for j in range(3):
+                if(self.board.get_value(self.board, x+i-1, y+j-1) == None):
+                    self.board.config[x+i-1][y+j-1] == "."
+
+    def horizontal_4(self, x:int, y:int):
+        self.insertTile(x, y, "l")
+        self.insertTile(x, y+1, "m")
+        self.insertTile(x, y+2, "m")
+        self.insertTile(x, y+3, "r")
+        for i in range(3):
+            for j in range(6):
+                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
+                    self.board.config[x+i-1][y+j-1] = "."
+
+    def vertical_3(self, x:int, y:int):
+        self.insertTile(x, y, "t")
+        self.insertTile(x+1, y, "m")
+        self.insertTile(x+2, y, "b")
+        for i in range(5):
+            for j in range(3):
+                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
+                    self.board.config[x+i-1][y+j-1] = "."
+
+    def horizontal_3(self, x:int, y:int):
+        self.insertTile(x, y, "l")
+        self.insertTile(x, y+1, "m")
+        self.insertTile(x, y+2, "r")
+        for i in range(3):
+            for j in range(5):
+                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
+                    self.board.config[x+i-1][y+j-1] = "."
+
+    def vertical_2(self, x:int, y:int):
+        self.insertTile(x, y, "t")
+        self.insertTile(x+1, y, "b")
+        for i in range(4):
+            for j in range(3):
+                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
+                    self.board.config[x+i-1][y+j-1] = "."
+
+    def horizontal_2(self, x:int, y:int):
+        self.insertTile(x, y, "l")
+        self.insertTile(x, y+1, "r")
+        for i in range(3):
+            for j in range(4):
+                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
+                    self.board.config[x+i-1][y+j-1] = "."
+
+    def insert_1(self, x:int, y:int):
+        self.insertTile(x,y, "c")
+        for i in range(3):
+            for j in range(3):
+                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
+                    self.board.config[x+i-1][y+j-1] = "."
+    
+    def insertTile(self, x:int, y:int, letter:str):
+        if (self.board.config[x][y] != letter.upper()):
+            self.board.config[x][y] = letter
         
 
     # TODO: outros metodos da classe
@@ -103,10 +155,12 @@ class Board:
         for x in range (10):
             for y in range (10):
                 if (self.get_value(self, x, y) == None):
-                    print(".", end="")
+                    print("none", end="")
                 else:
                     print(self.get_value(self, x, y), end="")
             print("\n")
+
+    
 
     
 
@@ -226,7 +280,13 @@ if __name__ == "__main__":
     
     board = Board
     board.parse_instance()
-    board.__str__(board)
+    state = BimaruState(board)
+    state.horizontal_4(4,4)
+
+    for i in range(10):
+        print(state.board.config[i])
+    
+    #board.__str__(board)
     print()
     print("Rows list:    ", board.rows)
     print("Columns list: ", board.columns)
