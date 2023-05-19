@@ -43,55 +43,36 @@ class BimaruState:
         return self.id < other.id
     
     def vertical_4(self, x, y):
-        self.board.insertTile(self.board, x, y, "t")
-        self.board.insertTile(self.board, x+1, y, "m")
-        self.board.insertTile(self.board, x+2, y, "m")
-        self.board.insertTile(self.board, x+3, y, "b")
-        self.board.clear_around(self.board, x, y, 4, VERTICAL) 
+        self.board.insertTile(self.board, x, y, 4, VERTICAL)
         self.board.clear(self.board)
 
     def horizontal_4(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, "l")
-        self.board.insertTile(self.board, x, y+1, "m")
-        self.board.insertTile(self.board, x, y+2, "m")
-        self.board.insertTile(self.board, x, y+3, "r")
-        self.board.clear_around(self.board, x, y, 4, HORIZONTAL) 
+        self.board.insertTile(self.board, x, y, 4, HORIZONTAL)
         self.board.clear(self.board)
 
     def vertical_3(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, "t")
-        self.board.insertTile(self.board, x+1, y, "m")
-        self.board.insertTile(self.board, x+2, y, "b")
-        self.board.clear_around(self.board, x, y, 3, VERTICAL) 
+        self.board.insertTile(self.board, x, y, 3, VERTICAL)
         self.board.clear(self.board)
      
 
     def horizontal_3(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, "l")
-        self.board.insertTile(self.board, x, y+1, "m")
-        self.board.insertTile(self.board, x, y+2, "r")
-        self.board.clear_around(self.board, x, y, 3, HORIZONTAL) 
+        self.board.insertTile(self.board, x, y, 3, HORIZONTAL)
         self.board.clear(self.board)
         
 
     def vertical_2(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, "t")
-        self.board.insertTile(self.board, x+1, y, "b")
-        self.board.clear_around(self.board, x, y, 2, VERTICAL) 
+        self.board.insertTile(self.board, x, y, 2, VERTICAL)
         self.board.clear(self.board)
         
 
     def horizontal_2(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, "l")
-        self.board.insertTile(self.board, x, y+1, "r")
-        self.board.clear_around(self.board, x, y, 2, HORIZONTAL)
+        self.board.insertTile(self.board, x, y, 2, HORIZONTAL)
         self.board.clear(self.board)
 
         
 
     def insert_1(self, x:int, y:int):
-        self.board.insertTile(self.board, x, y, "c")
-        self.board.clear_around(self.board, x, y, 1, VERTICAL) 
+        self.board.insertTile(self.board, x, y, 1, VERTICAL)
         self.board.clear(self.board)
     
         
@@ -151,9 +132,49 @@ class Board:
                     print(self.get_value(self, x, y), end="")
             print("\n")
 
-    def insertTile(self, x:int, y:int, letter:str):
-        if (self.config[x][y] != letter.upper()):
-            self.config[x][y] = letter
+    def insertTile(self, x:int, y:int, length:int, orientation:int):
+        if orientation == VERTICAL:
+            for i in range(length):
+                if self.config[x+i][y] == None:
+                    if length == 1:
+                        self.config[x+i][y] = "c"
+                        self.decrease_space(self, x+i, y)
+
+                    elif i == 0:
+                        self.config[x+i][y] = "t"
+                        self.decrease_space(self, x+i, y)
+                    
+                    elif i == length - 1:
+                        self.config[x+i][y] = "b"
+                        self.decrease_space(self, x+i, y)
+                        
+                    else:
+                        self.config[x+i][y] = "m"
+                        self.decrease_space(self, x+i, y)
+
+            self.clear_around(self, x, y, length, VERTICAL) 
+            
+
+        if orientation == HORIZONTAL:
+            for i in range(length):
+                if self.config[x][y+i] == None:
+                    if i == 0:
+                        self.config[x][y+i] = "l"
+                        self.decrease_space(self, x, y+i)
+                    elif i == length - 1:
+                        self.config[x][y+i] = "r"
+                        self.decrease_space(self, x, y+i)
+                    else:
+                        self.config[x][y+i] = "m"
+                        self.decrease_space(self, x, y+i)
+            
+            self.clear_around(self, x, y, length, HORIZONTAL) 
+
+
+    def decrease_space(self, x:int, y:int):
+        self.rows[x] -= 1
+        self.columns[y] -= 1
+
     
 
 #EM VEZ DE CHECKAR TUDO, E PARA CHECKAR SO AS LINHAS E COLUNAS QUE O BARCO ATRAVESSA
@@ -168,7 +189,7 @@ class Board:
             if self.columns[i] == 0:
                 self.columns[i] = COMPLETED
                 for j in range(10):
-                    if self.get_value(self, i, j) == None:
+                    if self.get_value(self, j, i) == None:
                         self.config[j][i] = "."
                 
     def clear_around(self, x:int, y:int, length:int, orientation:int):
@@ -311,6 +332,7 @@ if __name__ == "__main__":
     board = Board
     board.parse_instance()
     state = BimaruState(board)
+    state.board.clear(state.board)
     state.horizontal_4(4,4)
 
     for i in range(10):
