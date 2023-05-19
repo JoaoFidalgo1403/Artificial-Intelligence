@@ -26,6 +26,7 @@ from search import (
 
 LIM_MIN = 0
 LIM_MAX = 9
+COMPLETED = 11
 
 
 class BimaruState:
@@ -50,59 +51,57 @@ class BimaruState:
                     self.board.config[x+i-1][y+j-1] == "."
 
     def horizontal_4(self, x:int, y:int):
-        self.insertTile(x, y, "l")
-        self.insertTile(x, y+1, "m")
-        self.insertTile(x, y+2, "m")
-        self.insertTile(x, y+3, "r")
+        self.board.insertTile(x, y, "l")
+        self.board.insertTile(x, y+1, "m")
+        self.board.insertTile(x, y+2, "m")
+        self.board.insertTile(x, y+3, "r")
         for i in range(3):
             for j in range(6):
                 if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
                     self.board.config[x+i-1][y+j-1] = "."
 
     def vertical_3(self, x:int, y:int):
-        self.insertTile(x, y, "t")
-        self.insertTile(x+1, y, "m")
-        self.insertTile(x+2, y, "b")
+        self.board.insertTile(x, y, "t")
+        self.board.insertTile(x+1, y, "m")
+        self.board.insertTile(x+2, y, "b")
         for i in range(5):
             for j in range(3):
                 if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
                     self.board.config[x+i-1][y+j-1] = "."
 
     def horizontal_3(self, x:int, y:int):
-        self.insertTile(x, y, "l")
-        self.insertTile(x, y+1, "m")
-        self.insertTile(x, y+2, "r")
+        self.board.insertTile(x, y, "l")
+        self.board.insertTile(x, y+1, "m")
+        self.board.insertTile(x, y+2, "r")
         for i in range(3):
             for j in range(5):
                 if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
                     self.board.config[x+i-1][y+j-1] = "."
 
     def vertical_2(self, x:int, y:int):
-        self.insertTile(x, y, "t")
-        self.insertTile(x+1, y, "b")
+        self.board.insertTile(x, y, "t")
+        self.board.insertTile(x+1, y, "b")
         for i in range(4):
             for j in range(3):
                 if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
                     self.board.config[x+i-1][y+j-1] = "."
 
     def horizontal_2(self, x:int, y:int):
-        self.insertTile(x, y, "l")
-        self.insertTile(x, y+1, "r")
+        self.board.insertTile(x, y, "l")
+        self.board.insertTile(x, y+1, "r")
         for i in range(3):
             for j in range(4):
                 if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
                     self.board.config[x+i-1][y+j-1] = "."
 
     def insert_1(self, x:int, y:int):
-        self.insertTile(x,y, "c")
+        self.board.insertTile(x,y, "c")
         for i in range(3):
             for j in range(3):
                 if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
                     self.board.config[x+i-1][y+j-1] = "."
     
-    def insertTile(self, x:int, y:int, letter:str):
-        if (self.board.config[x][y] != letter.upper()):
-            self.board.config[x][y] = letter
+    
         
 
     # TODO: outros metodos da classe
@@ -160,7 +159,27 @@ class Board:
                     print(self.get_value(self, x, y), end="")
             print("\n")
 
+    def insertTile(self, x:int, y:int, letter:str):
+        if (self.config[x][y] != letter.upper()):
+            self.config[x][y] = letter
     
+
+#falta melhorar a cena de quando mete agua nao poe por cima de uma peça
+    def clear(self):
+        for i in range(10):
+            if self.rows[i] == 0:
+                self.rows[i] = COMPLETED
+                for j in range(10):
+                    if self.get_value(i, j) == None:
+                        self.config[i][j] = "."
+                        
+            if self.columns[i] == 0:
+                self.columns[i] = COMPLETED
+                for j in range(10):
+                    if self.get_value(i, j) == None:
+                        self.config[j][i] = "."
+                
+        
 
     
 
@@ -265,6 +284,11 @@ class Bimaru(Problem):
         """Retorna True se e só se o estado passado como argumento é
         um estado objetivo. Deve verificar se todas as posições do tabuleiro
         estão preenchidas de acordo com as regras do problema."""
+        for i in range(10):
+            if state.board.rows[i] != COMPLETED or state.board.columns[i] != COMPLETED:
+                return False
+        return True
+
         # TODO
         pass
 
