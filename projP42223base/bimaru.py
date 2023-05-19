@@ -27,6 +27,8 @@ from search import (
 LIM_MIN = 0
 LIM_MAX = 9
 COMPLETED = 11
+HORIZONTAL = 0
+VERTICAL = 1
 
 
 class BimaruState:
@@ -41,66 +43,56 @@ class BimaruState:
         return self.id < other.id
     
     def vertical_4(self, x, y):
-        self.insertTile(x, y, "t")
-        self.insertTile(x+1, y, "m")
-        self.insertTile(x+2, y, "m")
-        self.insertTile(x+3, y, "b")
-        for i in range(6):
-            for j in range(3):
-                if(self.board.get_value(self.board, x+i-1, y+j-1) == None):
-                    self.board.config[x+i-1][y+j-1] == "."
+        self.board.insertTile(self.board, x, y, "t")
+        self.board.insertTile(self.board, x+1, y, "m")
+        self.board.insertTile(self.board, x+2, y, "m")
+        self.board.insertTile(self.board, x+3, y, "b")
+        self.board.clear_around(self.board, x, y, 4, VERTICAL) 
+        self.board.clear(self.board)
 
     def horizontal_4(self, x:int, y:int):
-        self.board.insertTile(x, y, "l")
-        self.board.insertTile(x, y+1, "m")
-        self.board.insertTile(x, y+2, "m")
-        self.board.insertTile(x, y+3, "r")
-        for i in range(3):
-            for j in range(6):
-                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
-                    self.board.config[x+i-1][y+j-1] = "."
+        self.board.insertTile(self.board, x, y, "l")
+        self.board.insertTile(self.board, x, y+1, "m")
+        self.board.insertTile(self.board, x, y+2, "m")
+        self.board.insertTile(self.board, x, y+3, "r")
+        self.board.clear_around(self.board, x, y, 4, HORIZONTAL) 
+        self.board.clear(self.board)
 
     def vertical_3(self, x:int, y:int):
-        self.board.insertTile(x, y, "t")
-        self.board.insertTile(x+1, y, "m")
-        self.board.insertTile(x+2, y, "b")
-        for i in range(5):
-            for j in range(3):
-                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
-                    self.board.config[x+i-1][y+j-1] = "."
+        self.board.insertTile(self.board, x, y, "t")
+        self.board.insertTile(self.board, x+1, y, "m")
+        self.board.insertTile(self.board, x+2, y, "b")
+        self.board.clear_around(self.board, x, y, 3, VERTICAL) 
+        self.board.clear(self.board)
+     
 
     def horizontal_3(self, x:int, y:int):
-        self.board.insertTile(x, y, "l")
-        self.board.insertTile(x, y+1, "m")
-        self.board.insertTile(x, y+2, "r")
-        for i in range(3):
-            for j in range(5):
-                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
-                    self.board.config[x+i-1][y+j-1] = "."
+        self.board.insertTile(self.board, x, y, "l")
+        self.board.insertTile(self.board, x, y+1, "m")
+        self.board.insertTile(self.board, x, y+2, "r")
+        self.board.clear_around(self.board, x, y, 3, HORIZONTAL) 
+        self.board.clear(self.board)
+        
 
     def vertical_2(self, x:int, y:int):
-        self.board.insertTile(x, y, "t")
-        self.board.insertTile(x+1, y, "b")
-        for i in range(4):
-            for j in range(3):
-                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
-                    self.board.config[x+i-1][y+j-1] = "."
+        self.board.insertTile(self.board, x, y, "t")
+        self.board.insertTile(self.board, x+1, y, "b")
+        self.board.clear_around(self.board, x, y, 2, VERTICAL) 
+        self.board.clear(self.board)
+        
 
     def horizontal_2(self, x:int, y:int):
-        self.board.insertTile(x, y, "l")
-        self.board.insertTile(x, y+1, "r")
-        for i in range(3):
-            for j in range(4):
-                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
-                    self.board.config[x+i-1][y+j-1] = "."
+        self.board.insertTile(self.board, x, y, "l")
+        self.board.insertTile(self.board, x, y+1, "r")
+        self.board.clear_around(self.board, x, y, 2, HORIZONTAL)
+        self.board.clear(self.board)
+
+        
 
     def insert_1(self, x:int, y:int):
-        self.board.insertTile(x,y, "c")
-        for i in range(3):
-            for j in range(3):
-                if(self.board.get_value(self.board,x+i-1, y+j-1) == None):
-                    self.board.config[x+i-1][y+j-1] = "."
-    
+        self.board.insertTile(self.board, x, y, "c")
+        self.board.clear_around(self.board, x, y, 1, VERTICAL) 
+        self.board.clear(self.board)
     
         
 
@@ -164,21 +156,35 @@ class Board:
             self.config[x][y] = letter
     
 
-#falta melhorar a cena de quando mete agua nao poe por cima de uma peça
+#EM VEZ DE CHECKAR TUDO, E PARA CHECKAR SO AS LINHAS E COLUNAS QUE O BARCO ATRAVESSA
     def clear(self):
         for i in range(10):
             if self.rows[i] == 0:
                 self.rows[i] = COMPLETED
                 for j in range(10):
-                    if self.get_value(i, j) == None:
+                    if self.get_value(self, i, j) == None:
                         self.config[i][j] = "."
                         
             if self.columns[i] == 0:
                 self.columns[i] = COMPLETED
                 for j in range(10):
-                    if self.get_value(i, j) == None:
+                    if self.get_value(self, i, j) == None:
                         self.config[j][i] = "."
                 
+    def clear_around(self, x:int, y:int, length:int, orientation:int):
+        if orientation == HORIZONTAL:
+            for i in range(3):
+                for j in range(length+2):
+                    if(self.get_value(self,x+i-1, y+j-1) == None):
+                        self.config[x+i-1][y+j-1] = "."
+
+        elif orientation == VERTICAL:
+            for i in range(length+2):
+                for j in range(3):
+                    if(self.get_value(self,x+i-1, y+j-1) == None):
+                        self.config[x+i-1][y+j-1] = "."
+
+
         
 
     
