@@ -64,26 +64,26 @@ class BimaruState:
     def __lt__(self, other):
         return self.id < other.id
     
-    def vertical_4(self, x, y):
-        self.board.insertBoat(self.board, x, y, 4, VERTICAL)
+    def vertical_4(self, row, col):
+        self.board.insertBoat(self.board, row, col, 4, VERTICAL)
 
-    def horizontal_4(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 4, HORIZONTAL)
+    def horizontal_4(self, row:int, col:int):
+        self.board.insertBoat(self.board, row, col, 4, HORIZONTAL)
 
-    def vertical_3(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 3, VERTICAL)
+    def vertical_3(self, row:int, col:int):
+        self.board.insertBoat(self.board, row, col, 3, VERTICAL)
      
-    def horizontal_3(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 3, HORIZONTAL)
+    def horizontal_3(self, row:int, col:int):
+        self.board.insertBoat(self.board, row, col, 3, HORIZONTAL)
         
-    def vertical_2(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 2, VERTICAL)
+    def vertical_2(self, row:int, col:int):
+        self.board.insertBoat(self.board, row, col, 2, VERTICAL)
         
-    def horizontal_2(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 2, HORIZONTAL)
+    def horizontal_2(self, row:int, col:int):
+        self.board.insertBoat(self.board, row, col, 2, HORIZONTAL)
 
-    def insert_1(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 1, VERTICAL)
+    def insert_1(self, row:int, col:int):
+        self.board.insertBoat(self.board, row, col, 1, VERTICAL)
     
     # TODO: outros metodos da classe
 
@@ -103,7 +103,7 @@ class Board:
 
     def get_value(self, row: int, col: int) -> str:
         """Devolve o valor na respetiva posição do tabuleiro."""
-        if row > 9 or col > 9 or self.config[row][col] == ".":
+        if row > 9 or col > 9:
             return None
         else:
             return self.config[row][col]
@@ -128,83 +128,81 @@ class Board:
         -> Tuplo = (esquerda, direita)"""
         if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
             if col == LIM_MIN:
-                return (None, self.get_value(self, row+1,col))
+                return (None, self.get_value(self, row,col+1))
             elif col == LIM_MAX:
-                return (self.get_value(self, row-1,col), None)
+                return (self.get_value(self, row,col-1), None)
             else:
-                return (self.get_value(self, row-1,col), self.get_value(self, row+1,col))
+                return (self.get_value(self, row,col-1), self.get_value(self, row,col+1))
         else:
             return Error
         
 
     def __str__(self) -> str:
-        for x in range (10):
-            for y in range (10):
-                if (self.get_value(self, x, y) == None):
+        for row in range (10):
+            for col in range (10):
+                if (self.get_value(self, row, col) == None):
                     print("none", end="")
                 else:
-                    print(self.get_value(self, x, y), end="")
+                    print(self.get_value(self, row, col), end="")
             print("\n")
 
 
-    def insertBoat(self, x:int, y:int, length:int, orientation:int):
+    def insertBoat(self, row:int, col:int, length:int, orientation:int):
         if orientation == VERTICAL:
             for i in range(length):
-                if self.config[x+i][y] == None:
+                if self.config[row+i][col] == None:
                     if length == 1:
-                        self.config[x+i][y] = "c"
-                        self.decrease_value(self, x+i, y)
+                        self.config[row+i][col] = "c"
+                        self.decrease_value(self, row+i, col)
 
                     elif i == 0:
-                        self.config[x+i][y] = "t"
-                        self.decrease_value(self, x+i, y)
+                        self.config[row+i][col] = "t"
+                        self.decrease_value(self, row+i, col)
                     
                     elif i == length - 1:
-                        self.config[x+i][y] = "b"
-                        self.decrease_value(self, x+i, y)
+                        self.config[row+i][col] = "b"
+                        self.decrease_value(self, row+i, col)
                         
                     else:
-                        self.config[x+i][y] = "m"
-                        self.decrease_value(self, x+i, y)
+                        self.config[row+i][col] = "m"
+                        self.decrease_value(self, row+i, col)
 
             for i in range(length):
-                self.clear_around(self, x+i, y, self.config[x+i][y]) 
+                self.clear_around(self, row+i, col, self.config[row+i][col]) 
             
 
         if orientation == HORIZONTAL:
             for i in range(length):
-                if self.config[x][y+i] == None:
+                if self.config[row][col+i] == None:
                     if i == 0:
-                        self.config[x][y+i] = "l"
-                        self.decrease_value(self, x, y+i)
+                        self.config[row][col+i] = "l"
+                        self.decrease_value(self, row, col+i)
                     elif i == length - 1:
-                        self.config[x][y+i] = "r"
-                        self.decrease_value(self, x, y+i)
+                        self.config[row][col+i] = "r"
+                        self.decrease_value(self, row, col+i)
                     else:
-                        self.config[x][y+i] = "m"
-                        self.decrease_value(self, x, y+i)
+                        self.config[row][col+i] = "m"
+                        self.decrease_value(self, row, col+i)
             
-            self.clear_around(self, x, y, length, HORIZONTAL) 
+            self.clear_around(self, row, col, length, HORIZONTAL) 
 
     
 
     def clearRC(self, n:int, type:int):
         if type == ROW:
             for i in range(10):
-                if (self.config[n][i] == None):
-                    self.config[n][i] = "."
+                self.turn_into_water(self, n, i)
         elif type == COLUMN:
             for i in range(10):
-                if (self.config[i][n] == None):
-                    self.config[i][n] = "."
+                self.turn_into_water(self, i, n)
         else:
             raise NotImplementedError
 
-    def decrease_value(self, x:int, y:int):
-        self.rows[x] -= 1
-        self.columns[y] -= 1
-        self.verify_complete(self, x, ROW)
-        self.verify_complete(self, y, COLUMN)
+    def decrease_value(self, row:int, col:int):
+        self.rows[row] -= 1
+        self.columns[col] -= 1
+        self.verify_complete(self, row, ROW)
+        self.verify_complete(self, col, COLUMN)
 
     def verify_complete(self, n:int, type:int):
         if (type == ROW and self.rows[n] == 0):
@@ -216,59 +214,62 @@ class Board:
 
 
 
-    def clear_around(self, x:int, y:int, tile:str):     # [(x, y, tile), (...), (...)]
+    def clear_around(self, row:int, col:int, tile:str):     # [(row, col, tile), (...), (...)]
         if tile == "C" or tile == "c":
             for i in range(3):
                 for j in range(3):
-                    self.turn_into_water(self, x-1+i, y-1+j)
+                    self.turn_into_water(self, row-1+i, col-1+j)
 
         elif tile == "T" or tile == "t":
             for i in range(2):
                 for j in range(3):
-                    self.turn_into_water(self, x-1+i, y-1+j)
+                    self.turn_into_water(self, row-1+i, col-1+j)
         
         elif tile == "B" or tile == "b":
             for i in range(2):
                 for j in range(3):
-                    self.turn_into_water(self, x+i, y-1+j)
+                    self.turn_into_water(self, row+i, col-1+j)
 
         elif tile == "L" or tile == "l":
             for i in range(3):
                 for j in range(2):
-                    self.turn_into_water(self, x-1+i, y-1+j)
+                    self.turn_into_water(self, row-1+i, col-1+j)
         
         elif tile == "R" or tile == "r":
             for i in range(2):
                 for j in range(3):
-                    self.turn_into_water(self, x-1+i, y+j)
+                    self.turn_into_water(self, row-1+i, col+j)
+        elif tile == "M":
+            self.clear_mid_tiles(self, row, col)
 
 
-#############################################################################
-    def turn_into_water(self, x:int, y:int):
-        if self.possible_tile(self, x, y) and self.get_value(self, x, y) == None:
-            self.config[x][y] = "."
+    def turn_into_water(self, row:int, col:int):
+        if self.possible_tile(self, row, col) and self.get_value(self, row, col) == None:
+            self.config[row][col] = "."
     
-    def possible_tile(self, x:int, y:int):
-        if LIM_MIN <= x <= LIM_MAX and LIM_MIN <= y <= LIM_MAX:
+
+    def possible_tile(self, row:int, col:int):
+        if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
             return True
         return False
-#############################################################################
 
-    """
-    def clear_around(self, x:int, y:int, length:int, orientation:int):
-        if orientation == HORIZONTAL:
-            for i in range(3):
-                for j in range(length+2):
-                    if(self.get_value(self,x+i-1, y+j-1) == None):
-                        self.config[x+i-1][y+j-1] = "."
 
-        elif orientation == VERTICAL:
-            for i in range(length+2):
-                for j in range(3):
-                    if(self.get_value(self,x+i-1, y+j-1) == None):
-                        self.config[x+i-1][y+j-1] = "."
+    def clear_mid_tiles(self, row:int, col:int):
+        for i in (-1, 1):
+            for j in (-1, 1):
+                self.turn_into_water(self, row+i, col+j)
 
-    """
+        if "." in self.adjacent_horizontal_values(self, row, col):
+            for i in (-1, 1):
+                self.turn_into_water(self, row, col+i)
+
+        elif "." in self.adjacent_vertical_values(self, row, col):
+            for i in (-1, 1):
+                self.turn_into_water(self, row+i, col)
+            
+
+
+                
 
     @staticmethod
     def parse_instance():        
@@ -285,11 +286,11 @@ class Board:
 
         inputBoard.rows = sys.stdin.readline().replace("\n", "").split("\t")
         inputBoard.rows.pop(0)
-        inputBoard.rows = [eval(x) for x in inputBoard.rows]
+        inputBoard.rows = [eval(row) for row in inputBoard.rows]
         
         inputBoard.columns = sys.stdin.readline().replace("\n", "").split("\t")
         inputBoard.columns.pop(0)
-        inputBoard.columns = [eval(x) for x in inputBoard.columns]
+        inputBoard.columns = [eval(row) for row in inputBoard.columns]
         
         max = int(sys.stdin.readline())
 
@@ -304,21 +305,28 @@ class Board:
                              [None, None, None, None, None, None, None, None, None, None],
                              [None, None, None, None, None, None, None, None, None, None]]
         
-        for i in range(max):
-            hint = sys.stdin.readline().replace("\n", "").split("\t")
-            hint[1] = int(hint[1])
-            hint[2] = int(hint[2])
-            if (hint[3] != "W" ):
-                inputBoard.rows[hint[1]] -= 1
-                inputBoard.columns[hint[2]] -= 1
-            inputBoard.config[hint[1]][hint[2]] = hint[3]
-            inputBoard.clear_around(inputBoard, hint[1], hint[2], hint[3])
-
         for i in range(10):
             inputBoard.verify_complete(inputBoard, i, ROW)
-        for j in range(10):
-            inputBoard.verify_complete(inputBoard, j, COLUMN)
-        
+            inputBoard.verify_complete(inputBoard, i, COLUMN)
+
+
+        hints = []
+
+        for i in range(max):
+            hint = sys.stdin.readline().replace("\n", "").split("\t")
+            hint.pop(0)
+            hint[0] = int(hint[0])
+            hint[1] = int(hint[1])
+            hints.append((hint[0], hint[1], hint[2]))
+
+
+            if (hint[2] != "W" ):
+                inputBoard.decrease_value(inputBoard, hint[0], hint[1])
+            inputBoard.config[hint[0]][hint[1]] = hint[2]
+
+        for h in hints:
+            inputBoard.clear_around(inputBoard, h[0], h[1], h[2])
+
         return inputBoard      
 
 
