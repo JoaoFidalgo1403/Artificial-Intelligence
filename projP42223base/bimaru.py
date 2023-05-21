@@ -167,7 +167,8 @@ class Board:
                         self.config[x+i][y] = "m"
                         self.decrease_value(self, x+i, y)
 
-            self.clear_around(self, x, y, length, VERTICAL) 
+            for i in range(length):
+                self.clear_around(self, x+i, y, self.config[x+i][y]) 
             
 
         if orientation == HORIZONTAL:
@@ -212,9 +213,48 @@ class Board:
         elif (type == COLUMN and self.columns[n] == 0):
             self.columns[n] = COMPLETED
             self.clearRC(self, n, COLUMN)
+
+
+
+    def clear_around(self, x:int, y:int, tile:str):     # [(x, y, tile), (...), (...)]
+        if tile == "C" or tile == "c":
+            for i in range(3):
+                for j in range(3):
+                    self.turn_into_water(self, x-1+i, y-1+j)
+
+        elif tile == "T" or tile == "t":
+            for i in range(2):
+                for j in range(3):
+                    self.turn_into_water(self, x-1+i, y-1+j)
         
+        elif tile == "B" or tile == "b":
+            for i in range(2):
+                for j in range(3):
+                    self.turn_into_water(self, x+i, y-1+j)
+
+        elif tile == "L" or tile == "l":
+            for i in range(3):
+                for j in range(2):
+                    self.turn_into_water(self, x-1+i, y-1+j)
+        
+        elif tile == "R" or tile == "r":
+            for i in range(2):
+                for j in range(3):
+                    self.turn_into_water(self, x-1+i, y+j)
 
 
+#############################################################################
+    def turn_into_water(self, x:int, y:int):
+        if self.possible_tile(self, x, y) and self.get_value(self, x, y) == None:
+            self.config[x][y] = "."
+    
+    def possible_tile(self, x:int, y:int):
+        if LIM_MIN <= x <= LIM_MAX and LIM_MIN <= y <= LIM_MAX:
+            return True
+        return False
+#############################################################################
+
+    """
     def clear_around(self, x:int, y:int, length:int, orientation:int):
         if orientation == HORIZONTAL:
             for i in range(3):
@@ -228,6 +268,7 @@ class Board:
                     if(self.get_value(self,x+i-1, y+j-1) == None):
                         self.config[x+i-1][y+j-1] = "."
 
+    """
 
     @staticmethod
     def parse_instance():        
@@ -240,41 +281,38 @@ class Board:
             > from sys import stdin
             > line = stdin.readline().split()
         """
-        rows = sys.stdin.readline().replace("\n", "").split("\t")
-        rows.pop(0)
-        rows = [eval(x) for x in rows]
+        inputBoard = Board
+
+        inputBoard.rows = sys.stdin.readline().replace("\n", "").split("\t")
+        inputBoard.rows.pop(0)
+        inputBoard.rows = [eval(x) for x in inputBoard.rows]
         
-        columns = sys.stdin.readline().replace("\n", "").split("\t")
-        columns.pop(0)
-        columns = [eval(x) for x in columns]
+        inputBoard.columns = sys.stdin.readline().replace("\n", "").split("\t")
+        inputBoard.columns.pop(0)
+        inputBoard.columns = [eval(x) for x in inputBoard.columns]
         
         max = int(sys.stdin.readline())
 
-        config = [[None, None, None, None, None, None, None, None, None, None],
-                  [None, None, None, None, None, None, None, None, None, None],
-                  [None, None, None, None, None, None, None, None, None, None],
-                  [None, None, None, None, None, None, None, None, None, None],
-                  [None, None, None, None, None, None, None, None, None, None],
-                  [None, None, None, None, None, None, None, None, None, None],
-                  [None, None, None, None, None, None, None, None, None, None],
-                  [None, None, None, None, None, None, None, None, None, None],
-                  [None, None, None, None, None, None, None, None, None, None],
-                  [None, None, None, None, None, None, None, None, None, None]]
+        inputBoard.config = [[None, None, None, None, None, None, None, None, None, None],
+                             [None, None, None, None, None, None, None, None, None, None],
+                             [None, None, None, None, None, None, None, None, None, None],
+                             [None, None, None, None, None, None, None, None, None, None],
+                             [None, None, None, None, None, None, None, None, None, None],
+                             [None, None, None, None, None, None, None, None, None, None],
+                             [None, None, None, None, None, None, None, None, None, None],
+                             [None, None, None, None, None, None, None, None, None, None],
+                             [None, None, None, None, None, None, None, None, None, None],
+                             [None, None, None, None, None, None, None, None, None, None]]
         
         for i in range(max):
             hint = sys.stdin.readline().replace("\n", "").split("\t")
             hint[1] = int(hint[1])
             hint[2] = int(hint[2])
             if (hint[3] != "W" ):
-                rows[hint[1]] -= 1
-                columns[hint[2]] -= 1
-            config[hint[1]][hint[2]] = hint[3]
-            # add clear_around()
-
-        inputBoard = Board
-        inputBoard.rows = rows
-        inputBoard.columns = columns
-        inputBoard.config = config
+                inputBoard.rows[hint[1]] -= 1
+                inputBoard.columns[hint[2]] -= 1
+            inputBoard.config[hint[1]][hint[2]] = hint[3]
+            inputBoard.clear_around(inputBoard, hint[1], hint[2], hint[3])
 
         for i in range(10):
             inputBoard.verify_complete(inputBoard, i, ROW)
