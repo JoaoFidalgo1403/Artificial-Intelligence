@@ -167,7 +167,8 @@ class Board:
                         self.config[x+i][y] = "m"
                         self.decrease_value(self, x+i, y)
 
-            self.clear_around(self, x, y, length, VERTICAL) 
+            for i in range(length):
+                self.clear_around(self, x+i, y, self.config[x+i][y]) 
             
 
         if orientation == HORIZONTAL:
@@ -215,7 +216,7 @@ class Board:
 
 
 
-    def clear_around(self, x:int, y:int, tile:str):
+    def clear_around(self, x:int, y:int, tile:str):     # [(x, y, tile), (...), (...)]
         if tile == "C" or tile == "c":
             for i in range(3):
                 for j in range(3):
@@ -230,6 +231,16 @@ class Board:
             for i in range(2):
                 for j in range(3):
                     self.turn_into_water(self, x+i, y-1+j)
+
+        elif tile == "L" or tile == "l":
+            for i in range(3):
+                for j in range(2):
+                    self.turn_into_water(self, x-1+i, y-1+j)
+        
+        elif tile == "R" or tile == "r":
+            for i in range(2):
+                for j in range(3):
+                    self.turn_into_water(self, x-1+i, y+j)
 
 
 #############################################################################
