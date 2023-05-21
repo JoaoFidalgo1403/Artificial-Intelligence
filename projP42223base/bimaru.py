@@ -66,31 +66,24 @@ class BimaruState:
     
     def vertical_4(self, x, y):
         self.board.insertBoat(self.board, x, y, 4, VERTICAL)
-        self.board.clear(self.board)
 
     def horizontal_4(self, x:int, y:int):
         self.board.insertBoat(self.board, x, y, 4, HORIZONTAL)
-        self.board.clear(self.board)
 
     def vertical_3(self, x:int, y:int):
         self.board.insertBoat(self.board, x, y, 3, VERTICAL)
-        self.board.clear(self.board)
      
     def horizontal_3(self, x:int, y:int):
         self.board.insertBoat(self.board, x, y, 3, HORIZONTAL)
-        self.board.clear(self.board)
         
     def vertical_2(self, x:int, y:int):
         self.board.insertBoat(self.board, x, y, 2, VERTICAL)
-        self.board.clear(self.board)
         
     def horizontal_2(self, x:int, y:int):
         self.board.insertBoat(self.board, x, y, 2, HORIZONTAL)
-        self.board.clear(self.board)
 
     def insert_1(self, x:int, y:int):
         self.board.insertBoat(self.board, x, y, 1, VERTICAL)
-        self.board.clear(self.board)
     
     # TODO: outros metodos da classe
 
@@ -160,19 +153,19 @@ class Board:
                 if self.config[x+i][y] == None:
                     if length == 1:
                         self.config[x+i][y] = "c"
-                        self.decrease_space(self, x+i, y)
+                        self.decrease_value(self, x+i, y)
 
                     elif i == 0:
                         self.config[x+i][y] = "t"
-                        self.decrease_space(self, x+i, y)
+                        self.decrease_value(self, x+i, y)
                     
                     elif i == length - 1:
                         self.config[x+i][y] = "b"
-                        self.decrease_space(self, x+i, y)
+                        self.decrease_value(self, x+i, y)
                         
                     else:
                         self.config[x+i][y] = "m"
-                        self.decrease_space(self, x+i, y)
+                        self.decrease_value(self, x+i, y)
 
             self.clear_around(self, x, y, length, VERTICAL) 
             
@@ -182,13 +175,13 @@ class Board:
                 if self.config[x][y+i] == None:
                     if i == 0:
                         self.config[x][y+i] = "l"
-                        self.decrease_space(self, x, y+i)
+                        self.decrease_value(self, x, y+i)
                     elif i == length - 1:
                         self.config[x][y+i] = "r"
-                        self.decrease_space(self, x, y+i)
+                        self.decrease_value(self, x, y+i)
                     else:
                         self.config[x][y+i] = "m"
-                        self.decrease_space(self, x, y+i)
+                        self.decrease_value(self, x, y+i)
             
             self.clear_around(self, x, y, length, HORIZONTAL) 
 
@@ -209,8 +202,8 @@ class Board:
     def decrease_value(self, x:int, y:int):
         self.rows[x] -= 1
         self.columns[y] -= 1
-        self.verify_complete(x, ROW)
-        self.verify_complete(y, COLUMN)
+        self.verify_complete(self, x, ROW)
+        self.verify_complete(self, y, COLUMN)
 
     def verify_complete(self, n:int, type:int):
         if (type == ROW and self.rows[n] == 0):
@@ -385,6 +378,8 @@ class Bimaru(Problem):
 
 if __name__ == "__main__":
 
+    '''
+ 
     board = Board
     board.parse_instance()
 
@@ -400,17 +395,23 @@ if __name__ == "__main__":
     print("Vertical: ", board.adjacent_vertical_values(board, 8, 5))
     print("Horizontal: ", board.adjacent_horizontal_values(board, 8, 9))
 
+    
+
     problem = Bimaru(board)
 
-    """
-    solution_node = breadth_first_tree_search(problem)
+
+    solution_node = breadth_first_tree_search(problem)~
+
+    
 
     solution_node.board.__str__(solution_node.board)
+
+
+    '''
     board = Board
     board.parse_instance()
     state = BimaruState(board)
-    state.board.clear(state.board)
-    state.horizontal_4(4,4)
+    state.vertical_4(0,0)
 
     for i in range(10):
         print(state.board.config[i])
@@ -424,7 +425,6 @@ if __name__ == "__main__":
     print("\nGet adjacent values:")
     print("Vertical: ", board.adjacent_vertical_values(board, 8, 5))
     print("Horizontal: ", board.adjacent_horizontal_values(board, 8, 9))
-    """
 
 
     # TODO:
