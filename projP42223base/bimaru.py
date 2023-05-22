@@ -411,7 +411,7 @@ if __name__ == "__main__":
     problem = Bimaru(board)
 
 
-    solution_node = breadth_first_tree_search(problem)~
+    solution_node = breadth_first_tree_search(problem)
 
     
 
