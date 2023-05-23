@@ -48,6 +48,7 @@ ROW = 3
 COLUMN = 4
 
 
+
 #===================================#
 #------------BIMARUSTATE------------#
 #===================================#
@@ -64,26 +65,36 @@ class BimaruState:
     def __lt__(self, other):
         return self.id < other.id
     
-    def vertical_4(self, x, y):
-        self.board.insertBoat(self.board, x, y, 4, VERTICAL)
+    def vertical_4(self, row, col):
+        if (self.board.possible_coordenates(self.board, row, col, 4, VERTICAL)):
+            self.board.insertBoat(self.board, row, col, 4, VERTICAL)
 
-    def horizontal_4(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 4, HORIZONTAL)
+    def horizontal_4(self, row:int, col:int):
+        if (self.board.possible_coordenates(self.board, row, col, 4, HORIZONTAL)):
+            self.board.insertBoat(self.board, row, col, 4, HORIZONTAL)
 
-    def vertical_3(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 3, VERTICAL)
+    def vertical_3(self, row:int, col:int):
+        if (self.board.possible_coordenates(self.board, row, col, 3, VERTICAL)):
+            self.board.insertBoat(self.board, row, col, 3, VERTICAL)
      
-    def horizontal_3(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 3, HORIZONTAL)
+    def horizontal_3(self, row:int, col:int):
+        if (self.board.possible_coordenates(self.board, row, col, 3, HORIZONTAL)):
+            self.board.insertBoat(self.board, row, col, 3, HORIZONTAL)
         
-    def vertical_2(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 2, VERTICAL)
+    def vertical_2(self, row:int, col:int):
+        if (self.board.possible_coordenates(self.board, row, col, 2, VERTICAL)):
+            self.board.insertBoat(self.board, row, col, 2, VERTICAL)
         
-    def horizontal_2(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 2, HORIZONTAL)
+    def horizontal_2(self, row:int, col:int):
+        if (self.board.possible_coordenates(self.board, row, col, 2, HORIZONTAL)):
+            self.board.insertBoat(self.board, row, col, 2, HORIZONTAL)
 
-    def insert_1(self, x:int, y:int):
-        self.board.insertBoat(self.board, x, y, 1, VERTICAL)
+    def insert_1(self, row:int, col:int):
+        if (self.board.possible_coordenates(self.board, row, col, 1, VERTICAL)):
+            self.board.insertBoat(self.board, row, col, 1, VERTICAL)
+
+    def water(self, row:int, col:int):
+        state.board.turn_into_water(state.board, row, col)
     
     # TODO: outros metodos da classe
 
@@ -100,10 +111,14 @@ class Board:
         self.rows = []
         self.columns = []
         self.config = []
+        self.boatsFour = 1
+        self.boatsThree = 2
+        self.boatsTwo = 3
+        self.boatsOne = 4
 
     def get_value(self, row: int, col: int) -> str:
         """Devolve o valor na respetiva posição do tabuleiro."""
-        if row > 9 or col > 9 or self.config[row][col] == ".":
+        if row > 9 or col > 9:
             return None
         else:
             return self.config[row][col]
@@ -114,11 +129,11 @@ class Board:
         -> Tuplo = (acima, baixo)"""
         if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
             if row == LIM_MIN:
-                return (None, self.get_value(self, row+1,col))
+                return (None, self.get_value(row+1,col))
             elif row == LIM_MAX:
-                return (self.get_value(self, row-1,col), None)
+                return (self.get_value(row-1,col), None)
             else:
-                return (self.get_value(self, row-1,col), self.get_value(self, row+1,col))
+                return (self.get_value(row-1,col), self.get_value(row+1,col))
         else:
             return Error
 
@@ -128,147 +143,192 @@ class Board:
         -> Tuplo = (esquerda, direita)"""
         if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
             if col == LIM_MIN:
-                return (None, self.get_value(self, row+1,col))
+                return (None, self.get_value(row,col+1))
             elif col == LIM_MAX:
-                return (self.get_value(self, row-1,col), None)
+                return (self.get_value(row,col-1), None)
             else:
-                return (self.get_value(self, row-1,col), self.get_value(self, row+1,col))
+                return (self.get_value(row,col-1), self.get_value(row,col+1))
         else:
             return Error
         
 
     def __str__(self) -> str:
-        for x in range (10):
-            for y in range (10):
-                if (self.get_value(self, x, y) == None):
+        for row in range (10):
+            for col in range (10):
+                if (self.get_value(row, col) == None):
                     print("none", end="")
                 else:
-                    print(self.get_value(self, x, y), end="")
+                    print(self.get_value(row, col), end="")
             print("\n")
 
 
-    def insertBoat(self, x:int, y:int, length:int, orientation:int):
+    def insertBoat(self, row:int, col:int, length:int, orientation:int):
+        
+        if not self.decrease_n_of_boats(self, length):
+            raise Error
+
         if orientation == VERTICAL:
             for i in range(length):
-                if self.config[x+i][y] == None:
-                    if length == 1:
-                        self.config[x+i][y] = "c"
-                        self.decrease_value(self, x+i, y)
+                if self.config[row+i][col] == None:
+                    if length == 1 and self.config[row+i][col] != "C":
+                        self.config[row+i][col] = "c"
+                        self.decrease_value(row+i, col)
 
-                    elif i == 0:
-                        self.config[x+i][y] = "t"
-                        self.decrease_value(self, x+i, y)
+                    elif i == 0 and self.config[row+i][col] != "T":
+                        self.config[row+i][col] = "t"
+                        self.decrease_value(row+i, col)
                     
-                    elif i == length - 1:
-                        self.config[x+i][y] = "b"
-                        self.decrease_value(self, x+i, y)
+                    elif i == length - 1 and self.config[row+i][col] != "B":
+                        self.config[row+i][col] = "b"
+                        self.decrease_value(row+i, col)
                         
-                    else:
-                        self.config[x+i][y] = "m"
-                        self.decrease_value(self, x+i, y)
+                    elif self.config[row+i][col] != "M":
+                        self.config[row+i][col] = "m"
+                        self.decrease_value(row+i, col)
 
             for i in range(length):
-                self.clear_around(self, x+i, y, self.config[x+i][y]) 
+                self.clear_around(row+i, col, self.config[row+i][col]) 
             
 
         if orientation == HORIZONTAL:
             for i in range(length):
-                if self.config[x][y+i] == None:
+                if self.config[row][col+i] == None:
                     if i == 0:
-                        self.config[x][y+i] = "l"
-                        self.decrease_value(self, x, y+i)
+                        self.config[row][col+i] = "l"
+                        self.decrease_value(self, row, col+i)
                     elif i == length - 1:
-                        self.config[x][y+i] = "r"
-                        self.decrease_value(self, x, y+i)
+                        self.config[row][col+i] = "r"
+                        self.decrease_value(self, row, col+i)
                     else:
-                        self.config[x][y+i] = "m"
-                        self.decrease_value(self, x, y+i)
+                        self.config[row][col+i] = "m"
+                        self.decrease_value(self, row, col+i)
             
-            self.clear_around(self, x, y, length, HORIZONTAL) 
+            for i in range(length):
+                self.clear_around(self, row+i, col, self.config[row+i][col]) 
 
     
 
     def clearRC(self, n:int, type:int):
         if type == ROW:
             for i in range(10):
-                if (self.config[n][i] == None):
-                    self.config[n][i] = "."
+                self.turn_into_water(n, i)
         elif type == COLUMN:
             for i in range(10):
-                if (self.config[i][n] == None):
-                    self.config[i][n] = "."
+                self.turn_into_water(i, n)
         else:
             raise NotImplementedError
 
-    def decrease_value(self, x:int, y:int):
-        self.rows[x] -= 1
-        self.columns[y] -= 1
-        self.verify_complete(self, x, ROW)
-        self.verify_complete(self, y, COLUMN)
+    def decrease_value(self, row:int, col:int):
+        self.rows[row] -= 1
+        self.columns[col] -= 1
+        self.verify_complete(row, ROW)
+        self.verify_complete(col, COLUMN)
 
     def verify_complete(self, n:int, type:int):
         if (type == ROW and self.rows[n] == 0):
             self.rows[n] = COMPLETED
-            self.clearRC(self, n, ROW)
+            self.clearRC(n, ROW)
         elif (type == COLUMN and self.columns[n] == 0):
             self.columns[n] = COMPLETED
-            self.clearRC(self, n, COLUMN)
+            self.clearRC(n, COLUMN)
+
+    def decrease_n_of_boats(self, length:int):
+        if length == 1 and self.boatsOne != 0:
+            self.boatsOne -= 1
+            return True
+        elif length == 2 and self.boatsTwo != 0:
+            self.boatsTwo -= 1
+            return True
+        elif length == 3 and self.boatsThree != 0:
+            self.boatsThree -= 1
+            return True
+        elif length == 4 and self.boatsFour != 0:
+            self.boatsFour -= 1
+            return True
+        
+        return False
 
 
-
-    def clear_around(self, x:int, y:int, tile:str):     # [(x, y, tile), (...), (...)]
+    def clear_around(self, row:int, col:int, tile:str):     # [(row, col, tile), (...), (...)]
         if tile == "C" or tile == "c":
             for i in range(3):
                 for j in range(3):
-                    self.turn_into_water(self, x-1+i, y-1+j)
+                    self.turn_into_water(row-1+i, col-1+j)
 
         elif tile == "T" or tile == "t":
             for i in range(2):
                 for j in range(3):
-                    self.turn_into_water(self, x-1+i, y-1+j)
+                    self.turn_into_water(row-1+i, col-1+j)
         
         elif tile == "B" or tile == "b":
             for i in range(2):
                 for j in range(3):
-                    self.turn_into_water(self, x+i, y-1+j)
+                    self.turn_into_water(row+i, col-1+j)
 
         elif tile == "L" or tile == "l":
             for i in range(3):
                 for j in range(2):
-                    self.turn_into_water(self, x-1+i, y-1+j)
+                    self.turn_into_water(row-1+i, col-1+j)
         
         elif tile == "R" or tile == "r":
             for i in range(2):
                 for j in range(3):
-                    self.turn_into_water(self, x-1+i, y+j)
+                    self.turn_into_water(row-1+i, col+j)
+        elif tile == "M":
+            self.clear_mid_tiles(row, col)
 
 
-#############################################################################
-    def turn_into_water(self, x:int, y:int):
-        if self.possible_tile(self, x, y) and self.get_value(self, x, y) == None:
-            self.config[x][y] = "."
+    def turn_into_water(self, row:int, col:int):
+        if self.possible_tile(row, col) and self.get_value(row, col) == None:
+            self.config[row][col] = "."
     
-    def possible_tile(self, x:int, y:int):
-        if LIM_MIN <= x <= LIM_MAX and LIM_MIN <= y <= LIM_MAX:
+
+    def possible_tile(self, row:int, col:int):
+        if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
             return True
         return False
-#############################################################################
 
-    """
-    def clear_around(self, x:int, y:int, length:int, orientation:int):
+
+    def clear_mid_tiles(self, row:int, col:int):
+        for i in (-1, 1):
+            for j in (-1, 1):
+                self.turn_into_water(row+i, col+j)
+
+        if "." in self.adjacent_horizontal_values(row, col):
+            for i in (-1, 1):
+                self.turn_into_water(row, col+i)
+
+        elif "." in self.adjacent_vertical_values(row, col):
+            for i in (-1, 1):
+                self.turn_into_water(row+i, col)
+
+
+    def get_coordenates(self) -> (int, int):
+        for i in range(10):
+            for j in range(10):
+                if self.get_value(i, j) == None:
+                    return (i, j)
+        return (COMPLETED, COMPLETED)
+    
+
+    def possible_coordenates(self, row:int, col:int, length:int, orientation:int):
         if orientation == HORIZONTAL:
-            for i in range(3):
-                for j in range(length+2):
-                    if(self.get_value(self,x+i-1, y+j-1) == None):
-                        self.config[x+i-1][y+j-1] = "."
-
+            for i in range(1,length):
+                if self.possible_tile(row, col+i):
+                    if(self.get_value(row, col+i) == "."):
+                        return False
         elif orientation == VERTICAL:
-            for i in range(length+2):
-                for j in range(3):
-                    if(self.get_value(self,x+i-1, y+j-1) == None):
-                        self.config[x+i-1][y+j-1] = "."
+            for i in range(1,length):
+                if self.possible_tile(row+i, col):
+                    if(self.get_value(row+i, col) == "."):
+                        return False
+        
+        return True
 
-    """
+            
+
+
+                
 
     @staticmethod
     def parse_instance():        
@@ -281,15 +341,15 @@ class Board:
             > from sys import stdin
             > line = stdin.readline().split()
         """
-        inputBoard = Board
+        inputBoard = Board()
 
         inputBoard.rows = sys.stdin.readline().replace("\n", "").split("\t")
         inputBoard.rows.pop(0)
-        inputBoard.rows = [eval(x) for x in inputBoard.rows]
+        inputBoard.rows = [eval(row) for row in inputBoard.rows]
         
         inputBoard.columns = sys.stdin.readline().replace("\n", "").split("\t")
         inputBoard.columns.pop(0)
-        inputBoard.columns = [eval(x) for x in inputBoard.columns]
+        inputBoard.columns = [eval(row) for row in inputBoard.columns]
         
         max = int(sys.stdin.readline())
 
@@ -304,21 +364,28 @@ class Board:
                              [None, None, None, None, None, None, None, None, None, None],
                              [None, None, None, None, None, None, None, None, None, None]]
         
+        for i in range(10):
+            inputBoard.verify_complete(i, ROW)
+            inputBoard.verify_complete(i, COLUMN)
+
+
+        hints = []
+
         for i in range(max):
             hint = sys.stdin.readline().replace("\n", "").split("\t")
+            hint.pop(0)
+            hint[0] = int(hint[0])
             hint[1] = int(hint[1])
-            hint[2] = int(hint[2])
-            if (hint[3] != "W" ):
-                inputBoard.rows[hint[1]] -= 1
-                inputBoard.columns[hint[2]] -= 1
-            inputBoard.config[hint[1]][hint[2]] = hint[3]
-            inputBoard.clear_around(inputBoard, hint[1], hint[2], hint[3])
+            hints.append((hint[0], hint[1], hint[2]))
 
-        for i in range(10):
-            inputBoard.verify_complete(inputBoard, i, ROW)
-        for j in range(10):
-            inputBoard.verify_complete(inputBoard, j, COLUMN)
-        
+
+            if (hint[2] != "W" ):
+                inputBoard.decrease_value(hint[0], hint[1])
+            inputBoard.config[hint[0]][hint[1]] = hint[2]
+
+        for h in hints:
+            inputBoard.clear_around(h[0], h[1], h[2])
+
         return inputBoard      
 
 
@@ -339,7 +406,7 @@ class Bimaru(Problem):
     def actions(self, state: BimaruState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
-        return ["horizontal_four", "vertical_four", "horizontal_three", "vertical_three", "horizontal_two", "vertical_two", "circle"]
+        return ["horizontal_four", "vertical_four", "horizontal_three", "vertical_three", "horizontal_two", "vertical_two", "circle", "water"]
         # TODO
 
     def result(self, state: BimaruState, action):
@@ -347,20 +414,27 @@ class Bimaru(Problem):
         'state' passado como argumento. A ação a executar deve ser uma
         das presentes na lista obtida pela execução de
         self.actions(state)."""
+
+        coord = state.board.get_coordenates(state.board)
+        row = coord[0]
+        col = coord[1]
+
         if action == "horizontal_four":
-            return state.horizontal_4()
+            return state.horizontal_4(row, col)
         elif action == "vertical_four":
-            return state.vertical_4()
+            return state.vertical_4(row, col)
         elif action == "horizontal_three":
-            return state.horizontal_3()
+            return state.horizontal_3(row, col)
         elif action == "vertical_three" :
-            return state.vertical_3()
+            return state.vertical_3(row, col)
         elif action == "horizontal_two":
-            return state.horizontal_2()
+            return state.horizontal_2(row, col)
         elif action == "vertical_two" :
-            return state.vertical_2()
+            return state.vertical_2(row, col)
         elif action == "circle":
-            return state.insert_1()
+            return state.insert_1(row, col)
+        elif action == "water":
+            return state.water(row, col)
         # TODO
 
     def goal_test(self, state: BimaruState):
@@ -409,20 +483,14 @@ if __name__ == "__main__":
     
 
     problem = Bimaru(board)
-
-
     solution_node = breadth_first_tree_search(problem)
-
-    
-
     solution_node.board.__str__(solution_node.board)
 
 
     '''
-    board = Board
-    board.parse_instance()
+    b = Board
+    board = b.parse_instance()
     state = BimaruState(board)
-    state.vertical_4(0,0)
 
     for i in range(10):
         print(state.board.config[i])
@@ -432,11 +500,16 @@ if __name__ == "__main__":
     print("Rows list:    ", board.rows)
     print("Columns list: ", board.columns)
     print()
-    print("Get value function: ", board.get_value(board, 1, 6))
+    print("Get value function: ", board.get_value(1, 6))
     print("\nGet adjacent values:")
-    print("Vertical: ", board.adjacent_vertical_values(board, 8, 5))
-    print("Horizontal: ", board.adjacent_horizontal_values(board, 8, 9))
+    print("Vertical: ", board.adjacent_vertical_values(8, 5))
+    print("Horizontal: ", board.adjacent_horizontal_values(8, 9))
+    print("\n")
 
+    #problem = Bimaru(board)
+    #solution_node = breadth_first_tree_search(problem)
+    #solution_node.board.__str__(solution_node.board)
+    
 
     # TODO:
     # Ler o ficheiro do standard input, **DONE**
