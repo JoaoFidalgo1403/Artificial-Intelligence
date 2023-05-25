@@ -434,6 +434,8 @@ class Bimaru(Problem):
             return state.insert_1(row, col)
         elif action == "water":
             return state.water(row, col)
+        else:
+            raise LookupError
         # TODO
 
     def goal_test(self, state: BimaruState):
@@ -487,8 +489,7 @@ if __name__ == "__main__":
 
 
     '''
-    b = Board
-    board = b.parse_instance()
+    board = Board.parse_instance()
     state = BimaruState(board)
 
     for i in range(10):
