@@ -66,32 +66,26 @@ class BimaruState:
         return self.id < other.id
     
     def vertical_4(self, row, col):
-        if (self.board.possible_coordenates(row, col, 4, VERTICAL)):
-            self.board.insertBoat(row, col, 4, VERTICAL)
+            return BimaruState(self.board.insertBoat(row, col, 4, VERTICAL))
 
     def horizontal_4(self, row:int, col:int):
-        if (self.board.possible_coordenates(row, col, 4, HORIZONTAL)):
-            self.board.insertBoat(row, col, 4, HORIZONTAL)
+           return BimaruState(self.board.insertBoat(row, col, 4, HORIZONTAL))
 
     def vertical_3(self, row:int, col:int):
-        if (self.board.possible_coordenates(row, col, 3, VERTICAL)):
-            self.board.insertBoat(row, col, 3, VERTICAL)
+            return BimaruState(self.board.insertBoat(row, col, 3, VERTICAL))
      
     def horizontal_3(self, row:int, col:int):
-        if (self.board.possible_coordenates(row, col, 3, HORIZONTAL)):
-            self.board.insertBoat(row, col, 3, HORIZONTAL)
+            return BimaruState(self.board.insertBoat(row, col, 3, HORIZONTAL))
         
     def vertical_2(self, row:int, col:int):
-        if (self.board.possible_coordenates(row, col, 2, VERTICAL)):
-            self.board.insertBoat(row, col, 2, VERTICAL)
+            return BimaruState(self.board.insertBoat(row, col, 2, VERTICAL))
         
     def horizontal_2(self, row:int, col:int):
-        if (self.board.possible_coordenates(row, col, 2, HORIZONTAL)):
-            self.board.insertBoat(row, col, 2, HORIZONTAL)
+            return BimaruState(self.board.insertBoat(row, col, 2, HORIZONTAL))
 
     def insert_1(self, row:int, col:int):
         if (self.board.possible_coordenates(row, col, 1, VERTICAL)):
-            self.board.insertBoat(row, col, 1, VERTICAL)
+            return BimaruState(self.board.insertBoat(row, col, 1, VERTICAL))
 
     def water(self, row:int, col:int):
         state.board.turn_into_water(row, col)
@@ -163,48 +157,54 @@ class Board:
 
 
     def insertBoat(self, row:int, col:int, length:int, orientation:int):
+
+
+        childBoard = self
         
-        if not self.decrease_n_of_boats(length):
+        if not childBoard.decrease_n_of_boats(length):
             raise Error
 
         if orientation == VERTICAL:
             for i in range(length):
-                if self.config[row+i][col] == None:
-                    if length == 1 and self.config[row+i][col] != "C":
-                        self.config[row+i][col] = "c"
-                        self.decrease_value(row+i, col)
+                if childBoard.config[row+i][col] == None:
+                    if length == 1 and childBoard.config[row+i][col] != "C":
+                        childBoard.config[row+i][col] = "c"
+                        childBoard.decrease_value(row+i, col)
 
-                    elif i == 0 and self.config[row+i][col] != "T":
-                        self.config[row+i][col] = "t"
-                        self.decrease_value(row+i, col)
+                    elif i == 0 and childBoard.config[row+i][col] != "T":
+                        childBoard.config[row+i][col] = "t"
+                        childBoard.decrease_value(row+i, col)
                     
-                    elif i == length - 1 and self.config[row+i][col] != "B":
-                        self.config[row+i][col] = "b"
-                        self.decrease_value(row+i, col)
+                    elif i == length - 1 and childBoard.config[row+i][col] != "B":
+                        childBoard.config[row+i][col] = "b"
+                        childBoard.decrease_value(row+i, col)
                         
-                    elif self.config[row+i][col] != "M":
-                        self.config[row+i][col] = "m"
-                        self.decrease_value(row+i, col)
+                    elif childBoard.config[row+i][col] != "M":
+                        childBoard.config[row+i][col] = "m"
+                        childBoard.decrease_value(row+i, col)
 
             for i in range(length):
-                self.clear_around(row+i, col, self.config[row+i][col]) 
+                childBoard.clear_around(row+i, col, childBoard.config[row+i][col]) 
             
 
         if orientation == HORIZONTAL:
             for i in range(length):
-                if self.config[row][col+i] == None:
+                if childBoard.config[row][col+i] == None:
                     if i == 0:
-                        self.config[row][col+i] = "l"
-                        self.decrease_value(self, row, col+i)
+                        childBoard.config[row][col+i] = "l"
+                        childBoard.decrease_value(childBoard, row, col+i)
                     elif i == length - 1:
-                        self.config[row][col+i] = "r"
-                        self.decrease_value(self, row, col+i)
+                        childBoard.config[row][col+i] = "r"
+                        childBoard.decrease_value(childBoard, row, col+i)
                     else:
-                        self.config[row][col+i] = "m"
-                        self.decrease_value(self, row, col+i)
+                        childBoard.config[row][col+i] = "m"
+                        childBoard.decrease_value(childBoard, row, col+i)
             
             for i in range(length):
-                self.clear_around(self, row+i, col, self.config[row+i][col]) 
+                childBoard.clear_around(childBoard, row+i, col, childBoard.config[row+i][col])
+
+
+        return childBoard 
 
     
 
@@ -302,7 +302,7 @@ class Board:
             for i in (-1, 1):
                 self.turn_into_water(row+i, col)
 
-
+    
     def get_coordenates(self) -> (int, int):
         for i in range(10):
             for j in range(10):
@@ -327,6 +327,7 @@ class Board:
                         return False
         
         return True
+    
         
 
     @staticmethod
@@ -405,7 +406,30 @@ class Bimaru(Problem):
     def actions(self, state: BimaruState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
-        return ["horizontal_four", "vertical_four", "horizontal_three", "vertical_three", "horizontal_two", "vertical_two", "circle", "water"]
+        actions = []
+
+        coord = state.board.get_coordenates()
+        row = coord[0]
+        col = coord[1]
+
+        if (state.board.possible_coordenates(row, col, 4, VERTICAL)):
+            actions.append("vertical_four")
+        elif (self.board.possible_coordenates(row, col, 4, HORIZONTAL)):
+            actions.append("horizontal_four")
+        elif (self.board.possible_coordenates(row, col, 3, VERTICAL)):
+            actions.append("vertical_three")
+        elif (self.board.possible_coordenates(row, col, 3, HORIZONTAL)):
+            actions.append("horizontal_three")
+        elif (self.board.possible_coordenates(row, col, 2, VERTICAL)):
+            actions.append("vertical_two")
+        elif (self.board.possible_coordenates(row, col, 2, HORIZONTAL)):
+            actions.append("horizontal_two")
+        elif (self.board.possible_coordenates(row, col, 1, VERTICAL)):
+            actions.append("circle")
+        elif(self.board.possible_tile(row, col)):
+            state.board.turn_into_water(row, col)
+        
+        return actions
         # TODO
 
     def result(self, state: BimaruState, action):
@@ -453,6 +477,9 @@ class Bimaru(Problem):
         """Função heuristica utilizada para a procura A*."""
         # TODO
         pass
+
+
+ 
 
     # TODO: outros metodos da classe
 
