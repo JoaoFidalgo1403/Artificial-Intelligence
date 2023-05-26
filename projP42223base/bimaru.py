@@ -88,7 +88,7 @@ class BimaruState:
             return BimaruState(self.board.insertBoat(row, col, 1, VERTICAL))
 
     def water(self, row:int, col:int):
-        state.board.turn_into_water(row, col)
+        return BimaruState(self.board.turn_into_water(row, col))
     
     # TODO: outros metodos da classe
 
@@ -158,11 +158,9 @@ class Board:
 
     def insertBoat(self, row:int, col:int, length:int, orientation:int):
 
-
         childBoard = self
-        
-        if not childBoard.decrease_n_of_boats(length):
-            raise Error
+
+        childBoard.decrease_n_of_boats(length)
 
         if orientation == VERTICAL:
             for i in range(length):
@@ -203,7 +201,6 @@ class Board:
             for i in range(length):
                 childBoard.clear_around(childBoard, row+i, col, childBoard.config[row+i][col])
 
-
         return childBoard 
 
     
@@ -232,24 +229,29 @@ class Board:
             self.columns[n] = COMPLETED
             self.clearRC(n, COLUMN)
 
-    def decrease_n_of_boats(self, length:int):
-        if length == 1 and self.boatsOne != 0:
-            self.boatsOne -= 1
+    def verify_n_of_boats(self, length:int):
+        if length == 1 and self.boatsOne > 0:
             return True
-        elif length == 2 and self.boatsTwo != 0:
-            self.boatsTwo -= 1
+        elif length == 2 and self.boatsTwo > 0:
             return True
-        elif length == 3 and self.boatsThree != 0:
-            self.boatsThree -= 1
+        elif length == 3 and self.boatsThree > 0:
             return True
-        elif length == 4 and self.boatsFour != 0:
-            self.boatsFour -= 1
+        elif length == 4 and self.boatsFour > 0:
             return True
         
         return False
 
+    def decrease_n_of_boats(self, length:int):
+        if length == 1 and self.boatsOne > 0:
+            self.boatsOne -= 1
+        elif length == 2 and self.boatsTwo > 0:
+            self.boatsTwo -= 1
+        elif length == 3 and self.boatsThree > 0:
+            self.boatsThree -= 1
+        elif length == 4 and self.boatsFour > 0:
+            self.boatsFour -= 1
 
-    def clear_around(self, row:int, col:int, tile:str):     # [(row, col, tile), (...), (...)]
+    def clear_around(self, row:int, col:int, tile:str):
         if tile == "C" or tile == "c":
             for i in range(3):
                 for j in range(3):
@@ -279,8 +281,13 @@ class Board:
 
 
     def turn_into_water(self, row:int, col:int):
-        if self.possible_tile(row, col) and self.get_value(row, col) == None:
-            self.config[row][col] = "."
+
+        childBoard = self
+
+        if childBoard.possible_tile(row, col) and childBoard.get_value(row, col) == None:
+            childBoard.config[row][col] = "."
+
+        return childBoard
     
 
     def possible_tile(self, row:int, col:int):
@@ -316,11 +323,15 @@ class Board:
 
     def possible_coordenates(self, row:int, col:int, length:int, orientation:int):
         if orientation == HORIZONTAL:
+            if self.rows[row] < length:
+                return False
             for i in range(length):
                 if self.possible_tile(row, col+i):
                     if(self.get_value(row, col+i) == "." or self.get_value(row, col+i) == "T"):
                         return False
         elif orientation == VERTICAL:
+            if self.rows[col] < length:
+                return False
             for i in range(length):
                 if self.possible_tile(row+i, col):
                     if(self.get_value(row+i, col) == "." or self.get_value(row, col+i) == "L"):
@@ -382,6 +393,9 @@ class Board:
             if (hint[2] != "W" ):
                 inputBoard.decrease_value(hint[0], hint[1])
             inputBoard.config[hint[0]][hint[1]] = hint[2]
+            if (hint[2] == "C"):
+                inputBoard.decrease_n_of_boats(1)
+
 
         for h in hints:
             inputBoard.clear_around(h[0], h[1], h[2])
@@ -412,22 +426,29 @@ class Bimaru(Problem):
         row = coord[0]
         col = coord[1]
 
-        if (state.board.possible_coordenates(row, col, 4, VERTICAL)):
+        if (state.board.possible_coordenates(row, col, 4, VERTICAL) and\
+            state.board.verify_n_of_boats(4)):
             actions.append("vertical_four")
-        elif (self.board.possible_coordenates(row, col, 4, HORIZONTAL)):
+        elif (self.board.possible_coordenates(row, col, 4, HORIZONTAL) and\
+            state.board.verify_n_of_boats(4)):
             actions.append("horizontal_four")
-        elif (self.board.possible_coordenates(row, col, 3, VERTICAL)):
+        elif (self.board.possible_coordenates(row, col, 3, VERTICAL) and\
+            state.board.verify_n_of_boats(3)):
             actions.append("vertical_three")
-        elif (self.board.possible_coordenates(row, col, 3, HORIZONTAL)):
+        elif (self.board.possible_coordenates(row, col, 3, HORIZONTAL) and\
+            state.board.verify_n_of_boats(3)):
             actions.append("horizontal_three")
-        elif (self.board.possible_coordenates(row, col, 2, VERTICAL)):
+        elif (self.board.possible_coordenates(row, col, 2, VERTICAL) and\
+            state.board.verify_n_of_boats(2)):
             actions.append("vertical_two")
-        elif (self.board.possible_coordenates(row, col, 2, HORIZONTAL)):
+        elif (self.board.possible_coordenates(row, col, 2, HORIZONTAL) and\
+            state.board.verify_n_of_boats(2)):
             actions.append("horizontal_two")
-        elif (self.board.possible_coordenates(row, col, 1, VERTICAL)):
+        elif (self.board.possible_coordenates(row, col, 1, VERTICAL) and\
+            state.board.verify_n_of_boats(1)):
             actions.append("circle")
         elif(self.board.possible_tile(row, col)):
-            state.board.turn_into_water(row, col)
+            actions.append("water")
         
         return actions
         # TODO
@@ -441,6 +462,8 @@ class Bimaru(Problem):
         coord = state.board.get_coordenates()
         row = coord[0]
         col = coord[1]
+
+        print("next coordenates: (", row, ", ", col, ")")
 
         if action == "horizontal_four":
             return state.horizontal_4(row, col)
@@ -459,7 +482,7 @@ class Bimaru(Problem):
         elif action == "water":
             return state.water(row, col)
         else:
-            raise LookupError
+            raise NotImplementedError()
         # TODO
 
     def goal_test(self, state: BimaruState):
@@ -528,7 +551,8 @@ if __name__ == "__main__":
     #board.__str__(board)
     print()
     print("Rows list:    ", state.board.rows)
-    print("Columns list: ", state.board.columns)
+    print("Columns list: ", state.board.columns, "\n")
+    print("Boats of...(4, 3, 2, 1):  ", (state.board.boatsFour, state.board.boatsThree, state.board.boatsTwo, state.board.boatsOne))       
     print()
     print("Get value function: ", state.board.get_value(1, 6))
     print("\nGet adjacent values:")
@@ -536,8 +560,8 @@ if __name__ == "__main__":
     print("Horizontal: ", state.board.adjacent_horizontal_values(8, 9))
     print("\n")
 
-    problem = Bimaru(board)
-    solution_node = breadth_first_tree_search(problem)
+    #problem = Bimaru(board)
+    solution_node = depth_first_tree_search(problem)
     solution_node.board.__str__(solution_node.board)
     
 

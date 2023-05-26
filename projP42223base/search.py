@@ -207,6 +207,16 @@ def depth_first_tree_search(problem):
 
     while frontier:
         node = frontier.pop()
+
+        for i in range(10):
+            print(node.state.board.config[i])            
+        print()
+        print("Rows list:    ", node.state.board.rows)
+        print("Columns list: ", node.state.board.columns)
+        print("Boats of 4: ", node.state.board.boatsFour, "Boats of 3: ", node.state.board.boatsThree, \
+              "Boats of 2: ", node.state.board.boatsTwo, "Boats of 1: ", node.state.board.boatsOne)
+        print("\n")
+
         if problem.goal_test(node.state):
             return node
         frontier.extend(node.expand(problem))
