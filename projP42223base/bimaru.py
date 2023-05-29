@@ -1,4 +1,5 @@
-#FAZER AS LINHAS E AS COLUNAS A 0 FICAREM CHEIAS DE AGUA.
+#LINHA 96 E 212 DO SEARCH.PY
+
 
 
 # bimaru.py: Template para implementação do projeto de Inteligência Artificial 2022/2023.
@@ -57,38 +58,39 @@ COLUMN = 4
 class BimaruState:
     state_id = 0
 
-    def __init__(self, board):
+    def __init__(self, board, last_coord):
         self.board = board
         self.id = BimaruState.state_id
         BimaruState.state_id += 1
+        self.last_coord = last_coord
 
     def __lt__(self, other):
         return self.id < other.id
     
     def vertical_4(self, row, col):
-            return BimaruState(self.board.insertBoat(row, col, 4, VERTICAL))
+            return BimaruState(self.board.insertBoat(row, col, 4, VERTICAL), (row, col))
 
     def horizontal_4(self, row:int, col:int):
-           return BimaruState(self.board.insertBoat(row, col, 4, HORIZONTAL))
+           return BimaruState(self.board.insertBoat(row, col, 4, HORIZONTAL), (row, col))
 
     def vertical_3(self, row:int, col:int):
-            return BimaruState(self.board.insertBoat(row, col, 3, VERTICAL))
+            return BimaruState(self.board.insertBoat(row, col, 3, VERTICAL), (row, col)), 
      
     def horizontal_3(self, row:int, col:int):
-            return BimaruState(self.board.insertBoat(row, col, 3, HORIZONTAL))
+            return BimaruState(self.board.insertBoat(row, col, 3, HORIZONTAL), (row, col))
         
     def vertical_2(self, row:int, col:int):
-            return BimaruState(self.board.insertBoat(row, col, 2, VERTICAL))
+            return BimaruState(self.board.insertBoat(row, col, 2, VERTICAL), (row, col))
         
     def horizontal_2(self, row:int, col:int):
-            return BimaruState(self.board.insertBoat(row, col, 2, HORIZONTAL))
+            return BimaruState(self.board.insertBoat(row, col, 2, HORIZONTAL),(row, col))
 
     def insert_1(self, row:int, col:int):
         if (self.board.possible_coordenates(row, col, 1, VERTICAL)):
-            return BimaruState(self.board.insertBoat(row, col, 1, VERTICAL))
+            return BimaruState(self.board.insertBoat(row, col, 1, VERTICAL), (row, col))
 
     def water(self, row:int, col:int):
-        return BimaruState(self.board.turn_into_water(row, col))
+        return BimaruState(self.board.turn_into_water(row, col), (row, col))
     
     # TODO: outros metodos da classe
 
@@ -190,16 +192,16 @@ class Board:
                 if childBoard.config[row][col+i] == None:
                     if i == 0:
                         childBoard.config[row][col+i] = "l"
-                        childBoard.decrease_value(childBoard, row, col+i)
+                        childBoard.decrease_value(row, col+i)
                     elif i == length - 1:
                         childBoard.config[row][col+i] = "r"
-                        childBoard.decrease_value(childBoard, row, col+i)
+                        childBoard.decrease_value(row, col+i)
                     else:
                         childBoard.config[row][col+i] = "m"
-                        childBoard.decrease_value(childBoard, row, col+i)
+                        childBoard.decrease_value( row, col+i)
             
             for i in range(length):
-                childBoard.clear_around(childBoard, row+i, col, childBoard.config[row+i][col])
+                childBoard.clear_around( row+i, col, childBoard.config[row+i][col])
 
         return childBoard 
 
@@ -309,10 +311,21 @@ class Board:
             for i in (-1, 1):
                 self.turn_into_water(row+i, col)
 
-    
-    def get_coordenates(self) -> (int, int):
-        for i in range(10):
-            for j in range(10):
+    def next_coordenates(self, last_coord):
+        if last_coord == (-1, -1):
+            return (0,0)
+        next_row = last_coord[0]
+        next_col = last_coord[1]
+        next_col += 1
+        if next_col > LIM_MAX:
+            next_col = 0
+            next_row += 1
+        return (next_row, next_col)
+
+    def get_coordenates(self, last_coord) -> (int, int):
+        next_coord = self.next_coordenates(last_coord)
+        for i in range(next_coord[0], 10):
+            for j in range(next_coord[1], 10):
                 if self.get_value(i, j) == None or \
                     self.get_value(i, j) == "T" or \
                     self.get_value(i, j) == "L":
@@ -327,14 +340,14 @@ class Board:
                 return False
             for i in range(length):
                 if self.possible_tile(row, col+i):
-                    if(self.get_value(row, col+i) == "." or self.get_value(row, col+i) == "T"):
+                    if( i == length and self.get_value(row, col+i) == "." or self.get_value(row, col+i) == "T"):
                         return False
         elif orientation == VERTICAL:
-            if self.rows[col] < length:
+            if self.columns[col] < length:
                 return False
             for i in range(length):
                 if self.possible_tile(row+i, col):
-                    if(self.get_value(row+i, col) == "." or self.get_value(row, col+i) == "L"):
+                    if(i == length and (self.get_value(row+i, col) == "." or self.get_value(row, col+i) == "L")):
                         return False
         
         return True
@@ -413,7 +426,7 @@ class Board:
 class Bimaru(Problem):
     def __init__(self, board: Board):
         """O construtor especifica o estado inicial."""
-        self.initial = BimaruState(board)
+        self.initial = BimaruState(board, (-1,-1))
         self.board = board        
         # TODO
 
@@ -422,32 +435,32 @@ class Bimaru(Problem):
         partir do estado passado como argumento."""
         actions = []
 
-        coord = state.board.get_coordenates()
+        coord = state.board.get_coordenates(state.last_coord)
         row = coord[0]
         col = coord[1]
 
         if (state.board.possible_coordenates(row, col, 4, VERTICAL) and\
             state.board.verify_n_of_boats(4)):
             actions.append("vertical_four")
-        elif (self.board.possible_coordenates(row, col, 4, HORIZONTAL) and\
+        if (self.board.possible_coordenates(row, col, 4, HORIZONTAL) and\
             state.board.verify_n_of_boats(4)):
             actions.append("horizontal_four")
-        elif (self.board.possible_coordenates(row, col, 3, VERTICAL) and\
+        if (self.board.possible_coordenates(row, col, 3, VERTICAL) and\
             state.board.verify_n_of_boats(3)):
             actions.append("vertical_three")
-        elif (self.board.possible_coordenates(row, col, 3, HORIZONTAL) and\
+        if (self.board.possible_coordenates(row, col, 3, HORIZONTAL) and\
             state.board.verify_n_of_boats(3)):
             actions.append("horizontal_three")
-        elif (self.board.possible_coordenates(row, col, 2, VERTICAL) and\
+        if (self.board.possible_coordenates(row, col, 2, VERTICAL) and\
             state.board.verify_n_of_boats(2)):
             actions.append("vertical_two")
-        elif (self.board.possible_coordenates(row, col, 2, HORIZONTAL) and\
+        if (self.board.possible_coordenates(row, col, 2, HORIZONTAL) and\
             state.board.verify_n_of_boats(2)):
             actions.append("horizontal_two")
-        elif (self.board.possible_coordenates(row, col, 1, VERTICAL) and\
+        if (self.board.possible_coordenates(row, col, 1, VERTICAL) and\
             state.board.verify_n_of_boats(1)):
             actions.append("circle")
-        elif(self.board.possible_tile(row, col)):
+        if(self.board.possible_tile(row, col)):
             actions.append("water")
         
         return actions
@@ -459,11 +472,10 @@ class Bimaru(Problem):
         das presentes na lista obtida pela execução de
         self.actions(state)."""
 
-        coord = state.board.get_coordenates()
+        coord = state.board.get_coordenates(state.last_coord)
         row = coord[0]
         col = coord[1]
 
-        print("next coordenates: (", row, ", ", col, ")")
 
         if action == "horizontal_four":
             return state.horizontal_4(row, col)
@@ -540,29 +552,24 @@ if __name__ == "__main__":
 
     '''
     board = Board.parse_instance()
-    state = BimaruState(board)
+    problem = Bimaru(board)
 
-    for i in range(10):
-        print(state.board.config[i])
+
+    '''for i in range(10):
+        print(problem.initial.board.config[i])
 
     print()
 
     
     #board.__str__(board)
     print()
-    print("Rows list:    ", state.board.rows)
-    print("Columns list: ", state.board.columns, "\n")
-    print("Boats of...(4, 3, 2, 1):  ", (state.board.boatsFour, state.board.boatsThree, state.board.boatsTwo, state.board.boatsOne))       
-    print()
-    print("Get value function: ", state.board.get_value(1, 6))
-    print("\nGet adjacent values:")
-    print("Vertical: ", state.board.adjacent_vertical_values(8, 5))
-    print("Horizontal: ", state.board.adjacent_horizontal_values(8, 9))
-    print("\n")
+    print("Rows list:    ", problem.initial.board.rows)
+    print("Columns list: ", problem.initial.board.columns, "\n")
+    print("Boats of...(4, 3, 2, 1):  ", (problem.initial.board.boatsFour, problem.initial.board.boatsThree, problem.initial.board.boatsTwo, problem.initial.board.boatsOne))       
+    print("\n")'''
 
-    #problem = Bimaru(board)
     solution_node = depth_first_tree_search(problem)
-    solution_node.board.__str__(solution_node.board)
+    #solution_node.board.__str__(solution_node.board)
     
 
     # TODO:

@@ -93,6 +93,7 @@ class Node:
 
     def expand(self, problem):
         """List the nodes reachable in one step from this node."""
+        #print(problem.actions(self.state))
         return [self.child_node(problem, action)
                 for action in problem.actions(self.state)]
 
@@ -208,7 +209,7 @@ def depth_first_tree_search(problem):
     while frontier:
         node = frontier.pop()
 
-        for i in range(10):
+        '''for i in range(10):
             print(node.state.board.config[i])            
         print()
         print("Rows list:    ", node.state.board.rows)
@@ -216,6 +217,8 @@ def depth_first_tree_search(problem):
         print("Boats of 4: ", node.state.board.boatsFour, "Boats of 3: ", node.state.board.boatsThree, \
               "Boats of 2: ", node.state.board.boatsTwo, "Boats of 1: ", node.state.board.boatsOne)
         print("\n")
+        print("result next coordenates:", node.state.last_coord)'''
+        
 
         if problem.goal_test(node.state):
             return node
