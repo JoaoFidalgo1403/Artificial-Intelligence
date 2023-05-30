@@ -1,6 +1,6 @@
 #LINHA 96 E 212 DO SEARCH.PY
 
-
+#Falta por a condição para nao ir para alem das extremidades e no ponto checkar o valor de rows e cols.
 
 # bimaru.py: Template para implementação do projeto de Inteligência Artificial 2022/2023.
 # Devem alterar as classes e funções neste ficheiro de acordo com as instruções do enunciado.
@@ -58,39 +58,38 @@ COLUMN = 4
 class BimaruState:
     state_id = 0
 
-    def __init__(self, board, last_coord):
+    def __init__(self, board):
         self.board = board
         self.id = BimaruState.state_id
         BimaruState.state_id += 1
-        self.last_coord = last_coord
 
     def __lt__(self, other):
         return self.id < other.id
     
     def vertical_4(self, row, col):
-            return BimaruState(self.board.insertBoat(row, col, 4, VERTICAL), (row, col))
+            return BimaruState(self.board.insertBoat(row, col, 4, VERTICAL))
 
     def horizontal_4(self, row:int, col:int):
-           return BimaruState(self.board.insertBoat(row, col, 4, HORIZONTAL), (row, col))
+            return BimaruState(self.board.insertBoat(row, col, 4, HORIZONTAL))
 
     def vertical_3(self, row:int, col:int):
-            return BimaruState(self.board.insertBoat(row, col, 3, VERTICAL), (row, col)), 
+            return BimaruState(self.board.insertBoat(row, col, 3, VERTICAL)), 
      
     def horizontal_3(self, row:int, col:int):
-            return BimaruState(self.board.insertBoat(row, col, 3, HORIZONTAL), (row, col))
+            return BimaruState(self.board.insertBoat(row, col, 3, HORIZONTAL))
         
     def vertical_2(self, row:int, col:int):
-            return BimaruState(self.board.insertBoat(row, col, 2, VERTICAL), (row, col))
+            return BimaruState(self.board.insertBoat(row, col, 2, VERTICAL))
         
     def horizontal_2(self, row:int, col:int):
-            return BimaruState(self.board.insertBoat(row, col, 2, HORIZONTAL),(row, col))
+            return BimaruState(self.board.insertBoat(row, col, 2, HORIZONTAL))
 
     def insert_1(self, row:int, col:int):
         if (self.board.possible_coordenates(row, col, 1, VERTICAL)):
-            return BimaruState(self.board.insertBoat(row, col, 1, VERTICAL), (row, col))
+            return BimaruState(self.board.insertBoat(row, col, 1, VERTICAL))
 
     def water(self, row:int, col:int):
-        return BimaruState(self.board.turn_into_water(row, col), (row, col))
+        return BimaruState(self.board.turn_into_water(row, col))
     
     # TODO: outros metodos da classe
 
@@ -164,6 +163,7 @@ class Board:
 
         childBoard.decrease_n_of_boats(length)
 
+
         if orientation == VERTICAL:
             for i in range(length):
                 if childBoard.config[row+i][col] == None:
@@ -183,6 +183,7 @@ class Board:
                         childBoard.config[row+i][col] = "m"
                         childBoard.decrease_value(row+i, col)
 
+            
             for i in range(length):
                 childBoard.clear_around(row+i, col, childBoard.config[row+i][col]) 
             
@@ -198,11 +199,20 @@ class Board:
                         childBoard.decrease_value(row, col+i)
                     else:
                         childBoard.config[row][col+i] = "m"
-                        childBoard.decrease_value( row, col+i)
+                        childBoard.decrease_value(row, col+i)
             
             for i in range(length):
-                childBoard.clear_around( row+i, col, childBoard.config[row+i][col])
+                childBoard.clear_around(col+i, childBoard.config[row][col+i])
 
+        for i in range(10):
+                print(self.config[i])  
+
+        print()
+        #print("Rows list:    ", node.state.board.rows)
+        #print("Columns list: ", node.state.board.columns)
+        #print("Boats of 4: ", node.state.board.boatsFour, "Boats of 3: ", node.state.board.boatsThree, \
+        #      "Boats of 2: ", node.state.board.boatsTwo, "Boats of 1: ", node.state.board.boatsOne)
+        #print("\n")
         return childBoard 
 
     
@@ -244,13 +254,13 @@ class Board:
         return False
 
     def decrease_n_of_boats(self, length:int):
-        if length == 1 and self.boatsOne > 0:
+        if length == 1:
             self.boatsOne -= 1
-        elif length == 2 and self.boatsTwo > 0:
+        elif length == 2:
             self.boatsTwo -= 1
-        elif length == 3 and self.boatsThree > 0:
+        elif length == 3:
             self.boatsThree -= 1
-        elif length == 4 and self.boatsFour > 0:
+        elif length == 4:
             self.boatsFour -= 1
 
     def clear_around(self, row:int, col:int, tile:str):
@@ -311,48 +321,96 @@ class Board:
             for i in (-1, 1):
                 self.turn_into_water(row+i, col)
 
-    def next_coordenates(self, last_coord):
-        if last_coord == (-1, -1):
-            return (0,0)
-        next_row = last_coord[0]
-        next_col = last_coord[1]
-        next_col += 1
-        if next_col > LIM_MAX:
-            next_col = 0
-            next_row += 1
-        return (next_row, next_col)
-
-    def get_coordenates(self, last_coord) -> (int, int):
-        next_coord = self.next_coordenates(last_coord)
-        for i in range(next_coord[0], 10):
-            for j in range(next_coord[1], 10):
-                if self.get_value(i, j) == None or \
-                    self.get_value(i, j) == "T" or \
-                    self.get_value(i, j) == "L":
-                    return (i, j)
-                    
-        return (COMPLETED, COMPLETED)
-    
-
-    def possible_coordenates(self, row:int, col:int, length:int, orientation:int):
+   
+    def available_space(self, row, col, length, orientation):
         if orientation == HORIZONTAL:
-            if self.rows[row] < length:
+            if self.rows[row] < length or self.rows[row] == COMPLETED:
                 return False
+            
             for i in range(length):
-                if self.possible_tile(row, col+i):
-                    if( i == length and self.get_value(row, col+i) == "." or self.get_value(row, col+i) == "T"):
-                        return False
+                if self.columns[col+i] in (0, COMPLETED):
+                    return False
+            
+
         elif orientation == VERTICAL:
-            if self.columns[col] < length:
+            if self.columns[col] < length or self.columns[col] == COMPLETED:
                 return False
+
             for i in range(length):
-                if self.possible_tile(row+i, col):
-                    if(i == length and (self.get_value(row+i, col) == "." or self.get_value(row, col+i) == "L")):
-                        return False
-        
+                if self.rows[row+i] in (0, COMPLETED):
+                    return False
         return True
-    
+
+
+    def check_rest_of_boat(self ,row, col, length, orientation):
+        if orientation == VERTICAL:
+                
+            for i in range(length):
+                if i == length - 1  and self.get_value(row+i, col) != "B" and \
+                    self.get_value(row+i, col) != None:
+                    return False
+                
+                elif i == 0 and self.get_value(row+i, col) != "T" and \
+                    self.get_value(row+i, col) != None:
+                    return False
+                
+                elif i not in (0, length -1) and self.get_value(row+i, col) != "M" and self.get_value(row+i, col) != None:
+                    return False
+                
+        elif orientation == HORIZONTAL:
+
+            for i in range(length):
+                if i == length - 1  and (self.get_value(row, col+i) != "R" and \
+                    self.get_value(row, col+i) != None):
+                    return False
+                
+                elif i == 0 and (self.get_value(row, col+i) != "L" and \
+                    self.get_value(row, col+i) != None):
+                    return False
+
+                elif i not in (0, length -1) and self.get_value(row, col+i) != "M" and self.get_value(row, col+i) != None:
+                    return False 
+                
+                
+        return True
+            
+
+    def possible_coords(self, length):
+        poss_coord = []
+        for i in range(10):
+            for j in range(10):
+
+                if (self.get_value(i, j) == None or \
+                 self.get_value(i, j) == "L" ) and \
+                 j + length - 1 <= LIM_MAX and \
+                 self.available_space(i, j, length, HORIZONTAL) and\
+                 self.check_rest_of_boat(i, j, length, HORIZONTAL):
         
+                    if length == 4:
+                        poss_coord.append(("Horizontal_4", (i, j)))
+                    elif length == 3:
+                        poss_coord.append(("Horizontal_3", (i, j)))
+                    elif length == 2:
+                        poss_coord.append(("Horizontal_2", (i, j)))
+                    elif length == 1:
+                        poss_coord.append(("Circle", (i, j)))
+
+                if (self.get_value(i, j) == None or \
+                 self.get_value(i, j) == "T" ) and \
+                 i + length - 1 <= LIM_MAX and \
+                 self.available_space(i, j, length, VERTICAL) and\
+                 self.check_rest_of_boat(i, j, length, VERTICAL):
+
+                    if length == 4:
+                        poss_coord.append(("Vertical_4", (i, j)))
+                    elif length == 3:
+                        poss_coord.append(("Verical_3", (i, j)))
+                    elif length == 2:
+                        poss_coord.append(("Vertical_2", (i, j)))
+        print(poss_coord)
+        return poss_coord
+                
+
 
     @staticmethod
     def parse_instance():        
@@ -426,44 +484,28 @@ class Board:
 class Bimaru(Problem):
     def __init__(self, board: Board):
         """O construtor especifica o estado inicial."""
-        self.initial = BimaruState(board, (-1,-1))
+        self.initial = BimaruState(board)
         self.board = board        
         # TODO
 
     def actions(self, state: BimaruState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
-        actions = []
 
-        coord = state.board.get_coordenates(state.last_coord)
-        row = coord[0]
-        col = coord[1]
-
-        if (state.board.possible_coordenates(row, col, 4, VERTICAL) and\
-            state.board.verify_n_of_boats(4)):
-            actions.append("vertical_four")
-        if (self.board.possible_coordenates(row, col, 4, HORIZONTAL) and\
-            state.board.verify_n_of_boats(4)):
-            actions.append("horizontal_four")
-        if (self.board.possible_coordenates(row, col, 3, VERTICAL) and\
-            state.board.verify_n_of_boats(3)):
-            actions.append("vertical_three")
-        if (self.board.possible_coordenates(row, col, 3, HORIZONTAL) and\
-            state.board.verify_n_of_boats(3)):
-            actions.append("horizontal_three")
-        if (self.board.possible_coordenates(row, col, 2, VERTICAL) and\
-            state.board.verify_n_of_boats(2)):
-            actions.append("vertical_two")
-        if (self.board.possible_coordenates(row, col, 2, HORIZONTAL) and\
-            state.board.verify_n_of_boats(2)):
-            actions.append("horizontal_two")
-        if (self.board.possible_coordenates(row, col, 1, VERTICAL) and\
-            state.board.verify_n_of_boats(1)):
-            actions.append("circle")
-        if(self.board.possible_tile(row, col)):
-            actions.append("water")
+        if self.board.boatsFour > 0:
+            return self.board.possible_coords(4)
         
-        return actions
+        if self.board.boatsThree > 0:
+            return self.board.possible_coords(3)
+        
+        if self.board.boatsTwo > 0:
+            return self.board.possible_coords(2)
+        
+        if self.board.boatsOne > 0:
+            return self.board.possible_coords(1)
+        
+
+        
         # TODO
 
     def result(self, state: BimaruState, action):
@@ -472,27 +514,22 @@ class Bimaru(Problem):
         das presentes na lista obtida pela execução de
         self.actions(state)."""
 
-        coord = state.board.get_coordenates(state.last_coord)
-        row = coord[0]
-        col = coord[1]
+        
 
-
-        if action == "horizontal_four":
-            return state.horizontal_4(row, col)
-        elif action == "vertical_four":
-            return state.vertical_4(row, col)
-        elif action == "horizontal_three":
-            return state.horizontal_3(row, col)
-        elif action == "vertical_three" :
-            return state.vertical_3(row, col)
-        elif action == "horizontal_two":
-            return state.horizontal_2(row, col)
-        elif action == "vertical_two" :
-            return state.vertical_2(row, col)
-        elif action == "circle":
-            return state.insert_1(row, col)
-        elif action == "water":
-            return state.water(row, col)
+        if action[0] == "Horizontal_4":
+            return state.horizontal_4(action[1][0], action[1][1])
+        elif action[0] == "Vertical_4":
+            return state.vertical_4(action[1][0], action[1][1])
+        elif action[0] == "Horizontal_3":
+            return state.horizontal_3(action[1][0], action[1][1])
+        elif action[0] == "Vertical_3":
+            return state.vertical_3(action[1][0], action[1][1])
+        elif action[0] == "Horizontal_2":
+            return state.horizontal_2(action[1][0], action[1][1])
+        elif action[0] == "Vertical_2":
+            return state.vertical_2(action[1][0], action[1][1])
+        elif action[0] == "Circle":
+            return state.insert_1(action[1][0], action[1][1])
         else:
             raise NotImplementedError()
         # TODO
@@ -555,7 +592,7 @@ if __name__ == "__main__":
     problem = Bimaru(board)
 
 
-    '''for i in range(10):
+    for i in range(10):
         print(problem.initial.board.config[i])
 
     print()
@@ -566,10 +603,9 @@ if __name__ == "__main__":
     print("Rows list:    ", problem.initial.board.rows)
     print("Columns list: ", problem.initial.board.columns, "\n")
     print("Boats of...(4, 3, 2, 1):  ", (problem.initial.board.boatsFour, problem.initial.board.boatsThree, problem.initial.board.boatsTwo, problem.initial.board.boatsOne))       
-    print("\n")'''
+    print("\n")
 
     solution_node = depth_first_tree_search(problem)
-    #solution_node.board.__str__(solution_node.board)
     
 
     # TODO:
