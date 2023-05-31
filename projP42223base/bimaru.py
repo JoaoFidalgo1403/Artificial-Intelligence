@@ -307,9 +307,9 @@ class Board:
                 self.turn_into_water(row+i, col)
 
    
-    def available_space(self, row, col, length, orientation):
+    def available_space(self, row, col, length, n_missing_tiles, orientation):
         if orientation == HORIZONTAL:
-            if self.rows[row] < length or self.rows[row] == COMPLETED:
+            if self.rows[row] < n_missing_tiles or self.rows[row] == COMPLETED:
                 return False
             
             for i in range(length):
@@ -318,7 +318,7 @@ class Board:
             
 
         elif orientation == VERTICAL:
-            if self.columns[col] < length or self.columns[col] == COMPLETED:
+            if self.columns[col] < n_missing_tiles or self.columns[col] == COMPLETED:
                 return False
             
             for i in range(length):
@@ -328,9 +328,14 @@ class Board:
 
 
     def check_rest_of_boat(self ,row, col, length, orientation):
+        n_missing_tiles = length
+
         if orientation == VERTICAL:
                 
             for i in range(length):
+                if self.get_value(row+i, col) != None and self.get_value(row+i, col).isupper():
+                    n_missing_tiles -= 1
+
                 if i == length - 1  and self.get_value(row+i, col) != "B" and \
                     self.get_value(row+i, col) != None:
                     return False
@@ -343,6 +348,9 @@ class Board:
         elif orientation == HORIZONTAL:
 
             for i in range(length):
+                if self.get_value(row, col+i) != None and self.get_value(row, col+i).isupper():
+                    n_missing_tiles -= 1
+
                 if i == length - 1  and (self.get_value(row, col+i) != "R" and \
                     self.get_value(row, col+i) != None):
                     return False
@@ -351,9 +359,8 @@ class Board:
                     return False
                 elif i not in (0, length -1) and self.get_value(row, col+i) != "M" and self.get_value(row, col+i) != None:
                     return False 
-                
-                
-        return True
+                            
+        return self.available_space(row, col, length, n_missing_tiles, orientation)
             
 
     def possible_coords(self, length):
@@ -364,7 +371,6 @@ class Board:
                 if (self.get_value(i, j) == None or \
                  self.get_value(i, j) == "L" ) and \
                  j + length - 1 <= LIM_MAX and \
-                 self.available_space(i, j, length, HORIZONTAL) and\
                  self.check_rest_of_boat(i, j, length, HORIZONTAL):
         
                     if length == 4:
@@ -379,7 +385,6 @@ class Board:
                 if (self.get_value(i, j) == None or \
                  self.get_value(i, j) == "T" ) and \
                  i + length - 1 <= LIM_MAX and \
-                 self.available_space(i, j, length, VERTICAL) and\
                  self.check_rest_of_boat(i, j, length, VERTICAL):
 
                     if length == 4:
@@ -388,8 +393,6 @@ class Board:
                         poss_coord.append(("Vertical_3", (i, j)))
                     elif length == 2:
                         poss_coord.append(("Vertical_2", (i, j)))
-        print("POSSIBLE COORDENATES: ", poss_coord)
-        print("R", self.rows,"C", self.columns)
         return poss_coord
 
 
@@ -445,10 +448,10 @@ class Board:
             hints.append((hint[0], hint[1], hint[2]))
 
 
-            if (hint[2] != "W" ):
-                inputBoard.decrease_value(hint[0], hint[1])
+            
             inputBoard.config[hint[0]][hint[1]] = hint[2]
             if (hint[2] == "C"):
+                inputBoard.decrease_value(hint[0], hint[1])
                 inputBoard.decrease_n_of_boats(1)
 
 
@@ -483,6 +486,7 @@ class Bimaru(Problem):
             return state.board.possible_coords(2)
         if state.board.boatsOne > 0:
             return state.board.possible_coords(1)
+        return []
         
         # TODO
 
@@ -492,7 +496,6 @@ class Bimaru(Problem):
         das presentes na lista obtida pela execução de
         self.actions(state)."""
 
-        print(action)
 
         if action[0] == "Horizontal_4":
             return state.horizontal_4(action[1][0], action[1][1])
@@ -541,50 +544,14 @@ class Bimaru(Problem):
 
 if __name__ == "__main__":
 
-    '''
- 
-    board = Board
-    board.parse_instance()
-
-    for i in range(10):
-        print(board.config[i])
-
-    print()
-    print("Rows list:    ", board.rows)
-    print("Columns list: ", board.columns)
-    print()
-    print("Get value function: ", board.get_value(board, 1, 6))
-    print("\nGet adjacent values:")
-    print("Vertical: ", board.adjacent_vertical_values(board, 8, 5))
-    print("Horizontal: ", board.adjacent_horizontal_values(board, 8, 9))
-
-    
-
-    problem = Bimaru(board)
-    solution_node = breadth_first_tree_search(problem)
-    solution_node.board.__str__(solution_node.board)
-
-
-    '''
     board = Board.parse_instance()
     problem = Bimaru(board)
-    
-
-    for i in range(10):
-        print(problem.initial.board.config[i])
-
-    print()
-
-    
-    #board.__str__(board)
-    print()
-    print("Rows list:    ", problem.initial.board.rows)
-    print("Columns list: ", problem.initial.board.columns, "\n")
-    print("Boats of...(4, 3, 2, 1):  ", (problem.initial.board.boatsFour, problem.initial.board.boatsThree, problem.initial.board.boatsTwo, problem.initial.board.boatsOne))       
-    print("\n")
-
     solution_node = depth_first_tree_search(problem)
+
+
+    problem.goal_test(solution_node.state)
     solution_node.state.board.__str__()
+    
 
     # TODO:
     # Ler o ficheiro do standard input, **DONE**
