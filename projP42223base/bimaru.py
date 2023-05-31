@@ -103,8 +103,8 @@ class Board:
     """Representação interna de um tabuleiro de Bimaru."""
 
     def __init__(self, rows, columns, config, boatsFour, boatsThree, boatsTwo, boatsOne) -> None:
-        self.rows = rows
-        self.columns = columns
+        self.rows = rows.copy()
+        self.columns = columns.copy()
         self.config = config.copy()
         self.boatsFour = boatsFour
         self.boatsThree = boatsThree
@@ -198,7 +198,6 @@ class Board:
                 childBoard.decrease_value(row, col+i)
                 childBoard.clear_around(row, col+i, childBoard.config[row][col+i])
 
-        
         return childBoard 
 
     
@@ -386,11 +385,11 @@ class Board:
                     if length == 4:
                         poss_coord.append(("Vertical_4", (i, j)))
                     elif length == 3:
-                        poss_coord.append(("Verical_3", (i, j)))
+                        poss_coord.append(("Vertical_3", (i, j)))
                     elif length == 2:
                         poss_coord.append(("Vertical_2", (i, j)))
         print("POSSIBLE COORDENATES: ", poss_coord)
-        print("R ", self.rows,"/ C ", self.columns)
+        print("R", self.rows,"C", self.columns)
         return poss_coord
 
 
@@ -410,11 +409,11 @@ class Board:
 
         rows = sys.stdin.readline().replace("\n", "").split("\t")
         rows.pop(0)
-        rows = [eval(row) for row in rows]
+        rows = np.array([eval(row) for row in rows])
         
         columns = sys.stdin.readline().replace("\n", "").split("\t")
         columns.pop(0)
-        columns = [eval(row) for row in columns]
+        columns = np.array([eval(row) for row in columns])
         
         max = int(sys.stdin.readline())
 
@@ -476,15 +475,14 @@ class Bimaru(Problem):
     def actions(self, state: BimaruState):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
-
-        if self.board.boatsFour > 0:
-            return self.board.possible_coords(4)
-        if self.board.boatsThree > 0:
-            return self.board.possible_coords(3)
-        if self.board.boatsTwo > 0:
-            return self.board.possible_coords(2)
-        if self.board.boatsOne > 0:
-            return self.board.possible_coords(1)
+        if state.board.boatsFour > 0:
+            return state.board.possible_coords(4)
+        if state.board.boatsThree > 0:
+            return state.board.possible_coords(3)
+        if state.board.boatsTwo > 0:
+            return state.board.possible_coords(2)
+        if state.board.boatsOne > 0:
+            return state.board.possible_coords(1)
         
         # TODO
 
@@ -493,6 +491,8 @@ class Bimaru(Problem):
         'state' passado como argumento. A ação a executar deve ser uma
         das presentes na lista obtida pela execução de
         self.actions(state)."""
+
+        print(action)
 
         if action[0] == "Horizontal_4":
             return state.horizontal_4(action[1][0], action[1][1])
@@ -568,7 +568,7 @@ if __name__ == "__main__":
     '''
     board = Board.parse_instance()
     problem = Bimaru(board)
- 
+    
 
     for i in range(10):
         print(problem.initial.board.config[i])
@@ -584,8 +584,8 @@ if __name__ == "__main__":
     print("\n")
 
     solution_node = depth_first_tree_search(problem)
-
     solution_node.state.board.__str__()
+
     # TODO:
     # Ler o ficheiro do standard input, **DONE**
     # Usar uma técnica de procura para resolver a instância,
