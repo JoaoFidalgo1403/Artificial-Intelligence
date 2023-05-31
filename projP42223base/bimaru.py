@@ -1,6 +1,7 @@
 #LINHA 96 E 212 DO SEARCH.PY
+#BIMARU.PY -  209 e 411
 
-#Falta por a condição para nao ir para alem das extremidades e no ponto checkar o valor de rows e cols.
+#Falta perceber porque e que o gajo altera o mesmo estado com as actions todas, em vez de gerar nos filhos.
 
 # bimaru.py: Template para implementação do projeto de Inteligência Artificial 2022/2023.
 # Devem alterar as classes e funções neste ficheiro de acordo com as instruções do enunciado.
@@ -208,8 +209,6 @@ class Board:
         elif type == COLUMN:
             for i in range(10):
                 self.turn_into_water(i, n)
-        else:
-            raise NotImplementedError
 
     def decrease_value(self, row:int, col:int):
         self.rows[row] -= 1
