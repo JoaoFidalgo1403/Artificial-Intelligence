@@ -154,7 +154,7 @@ class Board:
                     print(".", end="")
                 else:
                     print(self.get_value(row, col), end="")
-            print("\n")
+            print()
 
 
     def insertBoat(self, row:int, col:int, length:int, orientation:int):
@@ -182,7 +182,9 @@ class Board:
                     elif i not in (0, length-1) and childBoard.get_value(row+i, col) != "M":
                         childBoard.config[row+i][col] = "m"
             
-                childBoard.decrease_value(row+i, col)
+                if childBoard.get_value(row+i, col).islower():
+                    childBoard.decrease_value(row+i, col)
+                    
                 childBoard.clear_around(row+i, col, childBoard.config[row+i][col])            
 
 
@@ -195,7 +197,9 @@ class Board:
                 elif i not in (0, length-1) and childBoard.get_value(row, col+i) != "M":
                     childBoard.config[row][col+i] = "m"
                     
-                childBoard.decrease_value(row, col+i)
+                if childBoard.get_value(row, col+i).islower():
+                    childBoard.decrease_value(row, col+i)
+
                 childBoard.clear_around(row, col+i, childBoard.config[row][col+i])
 
         return childBoard 
@@ -309,58 +313,61 @@ class Board:
    
     def available_space(self, row, col, length, n_missing_tiles, orientation):
         if orientation == HORIZONTAL:
-            if self.rows[row] < n_missing_tiles or self.rows[row] == COMPLETED:
+            if self.rows[row] < n_missing_tiles:
                 return False
             
             for i in range(length):
-                if self.columns[col+i] in (0, COMPLETED):
+                if self.get_value(row, col+i) == None and self.columns[col+i] in (0, COMPLETED):
                     return False
             
 
         elif orientation == VERTICAL:
-            if self.columns[col] < n_missing_tiles or self.columns[col] == COMPLETED:
+            if self.columns[col] < n_missing_tiles:
                 return False
             
             for i in range(length):
-                if self.rows[row+i] in (0, COMPLETED):
+                if self.get_value(row+i, col) == None and self.rows[row+i] in (0, COMPLETED):
                     return False
         return True
 
 
     def check_rest_of_boat(self ,row, col, length, orientation):
         n_missing_tiles = length
+        priority = False
 
         if orientation == VERTICAL:
                 
             for i in range(length):
                 if self.get_value(row+i, col) != None and self.get_value(row+i, col).isupper():
+                    priority = True
                     n_missing_tiles -= 1
 
                 if i == length - 1  and self.get_value(row+i, col) != "B" and \
                     self.get_value(row+i, col) != None:
-                    return False
+                    return (False, False)
                 elif i == 0 and self.get_value(row+i, col) != "T" and \
                     self.get_value(row+i, col) != None:
-                    return False
+                    return (False, False)
                 elif i not in (0, length -1) and self.get_value(row+i, col) != "M" and self.get_value(row+i, col) != None:
-                    return False
+                    return (False, False)
                 
         elif orientation == HORIZONTAL:
 
             for i in range(length):
                 if self.get_value(row, col+i) != None and self.get_value(row, col+i).isupper():
+                    priority = True
                     n_missing_tiles -= 1
 
                 if i == length - 1  and (self.get_value(row, col+i) != "R" and \
                     self.get_value(row, col+i) != None):
-                    return False
+                    return (False, False)
                 elif i == 0 and (self.get_value(row, col+i) != "L" and \
                     self.get_value(row, col+i) != None):
-                    return False
+                    return (False, False)
                 elif i not in (0, length -1) and self.get_value(row, col+i) != "M" and self.get_value(row, col+i) != None:
-                    return False 
+                    return (False, False) 
                             
-        return self.available_space(row, col, length, n_missing_tiles, orientation)
+        return (self.available_space(row, col, length, n_missing_tiles, orientation), priority)
             
 
     def possible_coords(self, length):
@@ -368,31 +375,61 @@ class Board:
         for i in range(10):
             for j in range(10):
 
+                '''if i == 7 and j == 8:
+                    print(self.get_value(i, j) == "T") 
+                    print(i + length - 1 <= LIM_MAX)
+                    print(self.check_rest_of_boat(i, j, length, VERTICAL))
+                    '''
+
                 if (self.get_value(i, j) == None or \
                  self.get_value(i, j) == "L" ) and \
-                 j + length - 1 <= LIM_MAX and \
-                 self.check_rest_of_boat(i, j, length, HORIZONTAL):
+                 j + length - 1 <= LIM_MAX:
+                 
+                    possible_and_priority = self.check_rest_of_boat(i, j, length, HORIZONTAL)
+                    if possible_and_priority[0]:
         
-                    if length == 4:
-                        poss_coord.append(("Horizontal_4", (i, j)))
-                    elif length == 3:
-                        poss_coord.append(("Horizontal_3", (i, j)))
-                    elif length == 2:
-                        poss_coord.append(("Horizontal_2", (i, j)))
-                    elif length == 1:
-                        poss_coord.append(("Circle", (i, j)))
+                        if length == 4:
+                            if possible_and_priority[1]:
+                                poss_coord.append(("Horizontal_4", (i, j)))
+                            else:
+                                poss_coord.insert(0, ("Horizontal_4", (i, j)))
+                        elif length == 3:
+                            if possible_and_priority[1]:
+                                poss_coord.append(("Horizontal_3", (i, j)))
+                            else:
+                                poss_coord.insert(0, ("Horizontal_3", (i, j)))
+                        elif length == 2:
+                            if possible_and_priority[1]:
+                                poss_coord.append(("Horizontal_2", (i, j)))
+                            else:
+                                poss_coord.insert(0, ("Horizontal_2", (i, j)))
+                        elif length == 1:
+                            poss_coord.append(("Circle", (i, j)))
 
                 if (self.get_value(i, j) == None or \
                  self.get_value(i, j) == "T" ) and \
-                 i + length - 1 <= LIM_MAX and \
-                 self.check_rest_of_boat(i, j, length, VERTICAL):
+                 i + length - 1 <= LIM_MAX:
 
-                    if length == 4:
-                        poss_coord.append(("Vertical_4", (i, j)))
-                    elif length == 3:
-                        poss_coord.append(("Vertical_3", (i, j)))
-                    elif length == 2:
-                        poss_coord.append(("Vertical_2", (i, j)))
+                    possible_and_priority = self.check_rest_of_boat(i, j, length, VERTICAL)
+                    if possible_and_priority[0]:
+        
+                        if length == 4:
+                            if possible_and_priority[1]:
+                                poss_coord.append(("Vertical_4", (i, j)))
+                            else:
+                                poss_coord.insert(0, ("Vertical_4", (i, j)))
+                        elif length == 3:
+                            if possible_and_priority[1]:
+                                poss_coord.append(("Vertical_3", (i, j)))
+                            else:
+                                poss_coord.insert(0, ("Vertical_3", (i, j)))
+                        elif length == 2:
+                            if possible_and_priority[1]:
+                                poss_coord.append(("Vertical_2", (i, j)))
+                            else:
+                                poss_coord.insert(0, ("Vertical_2", (i, j)))
+
+        #print("actions: ", poss_coord)
         return poss_coord
 
 
@@ -448,15 +485,26 @@ class Board:
             hints.append((hint[0], hint[1], hint[2]))
 
 
-            
+
             inputBoard.config[hint[0]][hint[1]] = hint[2]
-            if (hint[2] == "C"):
+
+            if hint[2] == "B" or hint[2] == "T" or hint[2] == "M" or hint[2] == "L" or hint[2] == "R":
+                inputBoard.decrease_value(hint[0], hint[1]) 
+
+            if hint[2] == "C":
                 inputBoard.decrease_value(hint[0], hint[1])
                 inputBoard.decrease_n_of_boats(1)
 
 
+
+
         for h in hints:
             inputBoard.clear_around(h[0], h[1], h[2])
+
+        #print("R", inputBoard.rows, "C", inputBoard.columns)
+
+        #print(inputBoard.config)
+
 
         return inputBoard      
 
@@ -520,7 +568,9 @@ class Bimaru(Problem):
         um estado objetivo. Deve verificar se todas as posições do tabuleiro
         estão preenchidas de acordo com as regras do problema."""
         for i in range(10):
-            if state.board.rows[i] != COMPLETED or state.board.columns[i] != COMPLETED:
+            if state.board.rows[i] != COMPLETED or state.board.columns[i] != COMPLETED or \
+                state.board.boatsFour != 0 or state.board.boatsThree != 0 or \
+                state.board.boatsTwo != 0 or state.board.boatsOne != 0:
                 return False
         return True
 
@@ -547,9 +597,6 @@ if __name__ == "__main__":
     board = Board.parse_instance()
     problem = Bimaru(board)
     solution_node = depth_first_tree_search(problem)
-
-
-    problem.goal_test(solution_node.state)
     solution_node.state.board.__str__()
     
 
