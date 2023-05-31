@@ -102,14 +102,14 @@ class BimaruState:
 class Board:
     """Representação interna de um tabuleiro de Bimaru."""
 
-    def __init__(self) -> None:
-        self.rows = []
-        self.columns = []
-        self.config = []
-        self.boatsFour = 1
-        self.boatsThree = 2
-        self.boatsTwo = 3
-        self.boatsOne = 4
+    def __init__(self, rows, columns, config, boatsFour, boatsThree, boatsTwo, boatsOne) -> None:
+        self.rows = rows
+        self.columns = columns
+        self.config = config.copy()
+        self.boatsFour = boatsFour
+        self.boatsThree = boatsThree
+        self.boatsTwo = boatsTwo
+        self.boatsOne = boatsOne
 
     def get_value(self, row: int, col: int) -> str:
         """Devolve o valor na respetiva posição do tabuleiro."""
@@ -158,7 +158,16 @@ class Board:
 
 
     def insertBoat(self, row:int, col:int, length:int, orientation:int):
-        childBoard = self
+        child_config = self.config.copy()
+        child_boatsFour = self.boatsFour
+        child_boatsThree = self.boatsThree
+        child_boatsTwo = self.boatsTwo
+        child_boatsOne = self.boatsOne
+        child_rows = self.rows
+        child_columns = self.columns
+
+        childBoard = Board(child_rows, child_columns, child_config, child_boatsFour, child_boatsThree, child_boatsTwo, child_boatsOne)
+
         childBoard.decrease_n_of_boats(length)
 
         if orientation == VERTICAL:
@@ -189,15 +198,7 @@ class Board:
                 childBoard.decrease_value(row, col+i)
                 childBoard.clear_around(row, col+i, childBoard.config[row][col+i])
 
-        for i in range(10):
-                print(self.config[i])  
-
-        print()
-        #print("Rows list:    ", node.state.board.rows)
-        #print("Columns list: ", node.state.board.columns)
-        print("Boats of 4: ", self.boatsFour, "Boats of 3: ", self.boatsThree, \
-              "Boats of 2: ", self.boatsTwo, "Boats of 1: ", self.boatsOne)
-        print("\n")
+        
         return childBoard 
 
     
@@ -281,12 +282,10 @@ class Board:
 
     def turn_into_water(self, row:int, col:int):
 
-        childBoard = self
+        if self.possible_tile(row, col) and self.get_value(row, col) == None:
+            self.config[row][col] = "."
 
-        if childBoard.possible_tile(row, col) and childBoard.get_value(row, col) == None:
-            childBoard.config[row][col] = "."
-
-        return childBoard
+        return
     
 
     def possible_tile(self, row:int, col:int):
@@ -391,6 +390,7 @@ class Board:
                     elif length == 2:
                         poss_coord.append(("Vertical_2", (i, j)))
         print("POSSIBLE COORDENATES: ", poss_coord)
+        print("R ", self.rows,"/ C ", self.columns)
         return poss_coord
 
 
@@ -406,29 +406,31 @@ class Board:
             > from sys import stdin
             > line = stdin.readline().split()
         """
-        inputBoard = Board()
-
-        inputBoard.rows = sys.stdin.readline().replace("\n", "").split("\t")
-        inputBoard.rows.pop(0)
-        inputBoard.rows = [eval(row) for row in inputBoard.rows]
         
-        inputBoard.columns = sys.stdin.readline().replace("\n", "").split("\t")
-        inputBoard.columns.pop(0)
-        inputBoard.columns = [eval(row) for row in inputBoard.columns]
+
+        rows = sys.stdin.readline().replace("\n", "").split("\t")
+        rows.pop(0)
+        rows = [eval(row) for row in rows]
+        
+        columns = sys.stdin.readline().replace("\n", "").split("\t")
+        columns.pop(0)
+        columns = [eval(row) for row in columns]
         
         max = int(sys.stdin.readline())
 
-        inputBoard.config = [[None, None, None, None, None, None, None, None, None, None],
-                             [None, None, None, None, None, None, None, None, None, None],
-                             [None, None, None, None, None, None, None, None, None, None],
-                             [None, None, None, None, None, None, None, None, None, None],
-                             [None, None, None, None, None, None, None, None, None, None],
-                             [None, None, None, None, None, None, None, None, None, None],
-                             [None, None, None, None, None, None, None, None, None, None],
-                             [None, None, None, None, None, None, None, None, None, None],
-                             [None, None, None, None, None, None, None, None, None, None],
-                             [None, None, None, None, None, None, None, None, None, None]]
+        config = np.array([[None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None],
+                    [None, None, None, None, None, None, None, None, None, None]])
         
+        inputBoard = Board(rows, columns, config, 1, 2 ,3, 4)
+
         for i in range(10):
             inputBoard.verify_complete(i, ROW)
             inputBoard.verify_complete(i, COLUMN)
@@ -475,20 +477,14 @@ class Bimaru(Problem):
         """Retorna uma lista de ações que podem ser executadas a
         partir do estado passado como argumento."""
 
-        print("verifies boatsThree")
         if self.board.boatsFour > 0:
             return self.board.possible_coords(4)
-        print("verifies boatsThree")
         if self.board.boatsThree > 0:
             return self.board.possible_coords(3)
-        print("verifies boatsTwo")
         if self.board.boatsTwo > 0:
             return self.board.possible_coords(2)
-        print("verifies boatsOne")
         if self.board.boatsOne > 0:
             return self.board.possible_coords(1)
-        
-
         
         # TODO
 
@@ -572,7 +568,7 @@ if __name__ == "__main__":
     '''
     board = Board.parse_instance()
     problem = Bimaru(board)
-
+ 
 
     for i in range(10):
         print(problem.initial.board.config[i])
@@ -588,8 +584,8 @@ if __name__ == "__main__":
     print("\n")
 
     solution_node = depth_first_tree_search(problem)
-    solution_node.state.board.__str__()
 
+    solution_node.state.board.__str__()
     # TODO:
     # Ler o ficheiro do standard input, **DONE**
     # Usar uma técnica de procura para resolver a instância,
