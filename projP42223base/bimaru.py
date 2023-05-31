@@ -74,7 +74,7 @@ class BimaruState:
         return BimaruState(self.board.insertBoat(row, col, 4, HORIZONTAL))
 
     def vertical_3(self, row:int, col:int):
-        return BimaruState(self.board.insertBoat(row, col, 3, VERTICAL)), 
+        return BimaruState(self.board.insertBoat(row, col, 3, VERTICAL)) 
      
     def horizontal_3(self, row:int, col:int):
         return BimaruState(self.board.insertBoat(row, col, 3, HORIZONTAL))
