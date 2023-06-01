@@ -257,29 +257,32 @@ class Board:
                     self.turn_into_water(row-1+i, col-1+j)
 
         elif tile == "T" or tile == "t":
-            for i in range(2):
+            for i in range(3):
                 for j in range(3):
+                    if i == 2 and j == 1:
+                        continue
                     self.turn_into_water(row-1+i, col-1+j)
-            for t in (-1, 1):
-                self.turn_into_water(row+1, col+t)
         
         elif tile == "B" or tile == "b":
-            for i in range(2):
+            for i in range(3):
                 for j in range(3):
-                    self.turn_into_water(row+i, col-1+j)
-            for t in (-1, 1):
-                self.turn_into_water(row-1, col+t)
+                    if i == 0 and j == 1:
+                        continue
+                    self.turn_into_water(row-1+i, col-1+j)
 
         elif tile == "L" or tile == "l":
             for i in range(3):
-                for j in range(2):
-                    self.turn_into_water(row-1+i, col-1+j)
-        
-        elif tile == "R" or tile == "r":
-            for i in range(2):
                 for j in range(3):
-                    self.turn_into_water(row-1+i, col+j)
-        elif tile == "M":
+                    if i == 1 and j == 2:
+                        continue
+                    self.turn_into_water(row-1+i, col-1+j)
+        elif tile == "R" or tile == "r":
+            for i in range(3):
+                for j in range(3):
+                    if i == 1 and j == 0:
+                        continue
+                    self.turn_into_water(row-1+i, col-1+j)
+        elif tile == "M" or tile == "m":
             self.clear_mid_tiles(row, col)
 
 

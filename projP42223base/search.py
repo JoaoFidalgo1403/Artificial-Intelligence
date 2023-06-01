@@ -208,7 +208,7 @@ def depth_first_tree_search(problem):
     #i = 0
     while frontier:
         node = frontier.pop()
-
+            
         #print(node.state.board.config)
         #print("ESPECIAL R ", node.state.board.rows, "C ", node.state.board.columns)
         #print("CIRCLES ", node.state.board.boatsOne)
