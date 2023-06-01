@@ -7,6 +7,8 @@
 # Devem alterar as classes e funções neste ficheiro de acordo com as instruções do enunciado.
 # Além das funções e classes já definidas, podem acrescentar outras que considerem pertinentes.
 
+#Heuristica numero de posiçoes vazias
+
 # Grupo 00:
 # 00000 Nome1
 # 00000 Nome2
@@ -22,6 +24,7 @@ from search import (
     depth_first_tree_search,
     greedy_search,
     recursive_best_first_search,
+    iterative_deepening_search
 )
 
 """
@@ -435,6 +438,12 @@ class Board:
         #print("actions: ", poss_coord)
         return poss_coord
 
+    def empty_spaces(self):
+        empty_spaces = 0
+        for i in range(10):
+            if self.rows[i] != COMPLETED:
+                empty_spaces += self.rows[i]
+        return empty_spaces
 
 
     @staticmethod
@@ -460,16 +469,7 @@ class Board:
         
         max = int(sys.stdin.readline())
 
-        config = np.array([[None, None, None, None, None, None, None, None, None, None],
-                    [None, None, None, None, None, None, None, None, None, None],
-                    [None, None, None, None, None, None, None, None, None, None],
-                    [None, None, None, None, None, None, None, None, None, None],
-                    [None, None, None, None, None, None, None, None, None, None],
-                    [None, None, None, None, None, None, None, None, None, None],
-                    [None, None, None, None, None, None, None, None, None, None],
-                    [None, None, None, None, None, None, None, None, None, None],
-                    [None, None, None, None, None, None, None, None, None, None],
-                    [None, None, None, None, None, None, None, None, None, None]])
+        config = np.array([[None for x in range(10)] for y in range(10)])
         
         inputBoard = Board(rows, columns, config, 1, 2 ,3, 4)
 
@@ -581,6 +581,7 @@ class Bimaru(Problem):
 
     def h(self, node: Node):
         """Função heuristica utilizada para a procura A*."""
+        return node.state.board.empty_spaces()
         # TODO
         pass
 
@@ -599,7 +600,8 @@ if __name__ == "__main__":
 
     board = Board.parse_instance()
     problem = Bimaru(board)
-    solution_node = depth_first_tree_search(problem)
+    #solution_node = depth_first_tree_search(problem)
+    solution_node = recursive_best_first_search(problem, problem.h)
     solution_node.state.board.__str__()
     
 
