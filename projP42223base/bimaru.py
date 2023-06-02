@@ -1,17 +1,10 @@
-#LINHA 96 E 212 DO SEARCH.PY
-#BIMARU.PY -  209 e 411
-
-#Falta perceber porque e que o gajo altera o mesmo estado com as actions todas, em vez de gerar nos filhos.
-
 # bimaru.py: Template para implementação do projeto de Inteligência Artificial 2022/2023.
 # Devem alterar as classes e funções neste ficheiro de acordo com as instruções do enunciado.
 # Além das funções e classes já definidas, podem acrescentar outras que considerem pertinentes.
 
-#Heuristica numero de posiçoes vazias
-
-# Grupo 00:
-# 00000 Nome1
-# 00000 Nome2
+# Grupo 79:
+# 103425 Tomás Cruz
+# 103471 João Fidalgo
 
 import numpy as np
 import sys
@@ -105,9 +98,9 @@ class BimaruState:
 class Board:
     """Representação interna de um tabuleiro de Bimaru."""
 
-    def __init__(self, rows, columns, config, boatsFour, boatsThree, boatsTwo, boatsOne) -> None:
-        self.rows = rows.copy()
-        self.columns = columns.copy()
+    def __init__(self, n_boats_rows, n_pieces_cols, config, boatsFour, boatsThree, boatsTwo, boatsOne) -> None:
+        self.n_boats_rows = n_boats_rows.copy()
+        self.n_pieces_cols = n_pieces_cols.copy()
         self.config = config.copy()
         self.boatsFour = boatsFour
         self.boatsThree = boatsThree
@@ -121,7 +114,7 @@ class Board:
         else:
             return self.config[row][col]
 
-    def adjacent_vertical_values(self, row: int, col: int) -> (str, str):       # Qnd sai fora dos limites, queres meter "Out of Bonds"? (De momento esta "None")
+    def adjacent_vertical_values(self, row: int, col: int) -> (str, str):
         """Devolve os valores imediatamente acima e abaixo,
         respectivamente.
         -> Tuplo = (acima, baixo)"""
@@ -135,7 +128,7 @@ class Board:
         else:
             return Error
 
-    def adjacent_horizontal_values(self, row: int, col: int) -> (str, str):       # Qnd sai fora dos limites, queres meter "Out of Bonds"? (De momento esta "None")
+    def adjacent_horizontal_values(self, row: int, col: int) -> (str, str):
         """Devolve os valores imediatamente à esquerda e à direita,
         respectivamente.
         -> Tuplo = (esquerda, direita)"""
@@ -161,15 +154,17 @@ class Board:
 
 
     def insertBoat(self, row:int, col:int, length:int, orientation:int):
+        '''Inserts a boat with the given orientation (Vertical/Horizontal) and
+        length, in the row and columns also given in the arguments.'''
         child_config = self.config.copy()
         child_boatsFour = self.boatsFour
         child_boatsThree = self.boatsThree
         child_boatsTwo = self.boatsTwo
         child_boatsOne = self.boatsOne
-        child_rows = self.rows
-        child_columns = self.columns
+        child_n_boats_rows = self.n_boats_rows
+        child_n_pieces_cols = self.n_pieces_cols
 
-        childBoard = Board(child_rows, child_columns, child_config, child_boatsFour, child_boatsThree, child_boatsTwo, child_boatsOne)
+        childBoard = Board(child_n_boats_rows, child_n_pieces_cols, child_config, child_boatsFour, child_boatsThree, child_boatsTwo, child_boatsOne)
 
         childBoard.decrease_n_of_boats(length)
 
@@ -190,7 +185,6 @@ class Board:
                     
                 childBoard.clear_around(row+i, col, childBoard.config[row+i][col])            
 
-
         if orientation == HORIZONTAL:
             for i in range(length):
                 if i == 0 and childBoard.get_value(row, col+i) != "L":
@@ -207,9 +201,9 @@ class Board:
 
         return childBoard 
 
-    
 
     def clearRC(self, n:int, type:int):
+        '''Fills the empty spaces of the given row/column (n) with water.'''
         if type == ROW:
             for i in range(10):
                 self.turn_into_water(n, i)
@@ -218,20 +212,26 @@ class Board:
                 self.turn_into_water(i, n)
 
     def decrease_value(self, row:int, col:int):
-        self.rows[row] -= 1
-        self.columns[col] -= 1
+        '''Decreases the value of the number of boat pieces left to put in the
+        given row and col.'''
+        self.n_boats_rows[row] -= 1
+        self.n_pieces_cols[col] -= 1
         self.verify_complete(row, ROW)
         self.verify_complete(col, COLUMN)
 
     def verify_complete(self, n:int, type:int):
-        if (type == ROW and self.rows[n] == 0):
-            self.rows[n] = COMPLETED
+        '''Verifies if the given row/column (n) is complete, i.e, if the number
+        of pieces left to place on the board is equal to 0, filling the same
+        row/column with water in it's empty spaces.'''
+        if (type == ROW and self.n_boats_rows[n] == 0):
+            self.n_boats_rows[n] = COMPLETED
             self.clearRC(n, ROW)
-        elif (type == COLUMN and self.columns[n] == 0):
-            self.columns[n] = COMPLETED
+        elif (type == COLUMN and self.n_pieces_cols[n] == 0):
+            self.n_pieces_cols[n] = COMPLETED
             self.clearRC(n, COLUMN)
 
     def verify_n_of_boats(self, length:int):
+        '''Checks if the there are still boats left to place on the board'''
         if length == 1 and self.boatsOne > 0:
             return True
         elif length == 2 and self.boatsTwo > 0:
@@ -244,6 +244,8 @@ class Board:
         return False
 
     def decrease_n_of_boats(self, length:int):
+        '''Decreases the number of boats of a specific length left to place on
+        the board'''
         if length == 1:
             self.boatsOne -= 1
         elif length == 2:
@@ -253,57 +255,63 @@ class Board:
         elif length == 4:
             self.boatsFour -= 1
 
-    def clear_around(self, row:int, col:int, tile:str):
-        if tile == "C" or tile == "c":
+    def clear_around(self, row:int, col:int, piece:str):
+        '''Fills the surroundings of a boat piece in the given coordenates,
+        depending on its type.'''
+        if piece == "C" or piece == "c":
             for i in range(3):
                 for j in range(3):
                     self.turn_into_water(row-1+i, col-1+j)
 
-        elif tile == "T" or tile == "t":
+        elif piece == "T" or piece == "t":
             for i in range(3):
                 for j in range(3):
                     if i == 2 and j == 1:
                         continue
                     self.turn_into_water(row-1+i, col-1+j)
         
-        elif tile == "B" or tile == "b":
+        elif piece == "B" or piece == "b":
             for i in range(3):
                 for j in range(3):
                     if i == 0 and j == 1:
                         continue
                     self.turn_into_water(row-1+i, col-1+j)
 
-        elif tile == "L" or tile == "l":
+        elif piece == "L" or piece == "l":
             for i in range(3):
                 for j in range(3):
                     if i == 1 and j == 2:
                         continue
                     self.turn_into_water(row-1+i, col-1+j)
-        elif tile == "R" or tile == "r":
+        elif piece == "R" or piece == "r":
             for i in range(3):
                 for j in range(3):
                     if i == 1 and j == 0:
                         continue
                     self.turn_into_water(row-1+i, col-1+j)
-        elif tile == "M" or tile == "m":
-            self.clear_mid_tiles(row, col)
+        elif piece == "M" or piece == "m":
+            self.clear_mid_pieces(row, col)
 
 
     def turn_into_water(self, row:int, col:int):
+        '''If the given coordenates are valid and their value is None, i.e.,
+        is an empty space, fills it with water.'''
 
-        if self.possible_tile(row, col) and self.get_value(row, col) == None:
+        if self.possible_piece(row, col) and self.get_value(row, col) == None:
             self.config[row][col] = "."
 
         return
     
 
-    def possible_tile(self, row:int, col:int):
+    def possible_piece(self, row:int, col:int):
+        '''Checks if the given coordenates are within the board's limits.'''
         if LIM_MIN <= row <= LIM_MAX and LIM_MIN <= col <= LIM_MAX:
             return True
         return False
 
 
-    def clear_mid_tiles(self, row:int, col:int):
+    def clear_mid_pieces(self, row:int, col:int):
+        '''Auxiliar function to fill the surroundings of a "middle" piece'''
         for i in (-1, 1):
             for j in (-1, 1):
                 self.turn_into_water(row+i, col+j)
@@ -317,28 +325,32 @@ class Board:
                 self.turn_into_water(row+i, col)
 
    
-    def available_space(self, row, col, length, n_missing_tiles, orientation):
+    def available_space(self, row, col, length, n_missing_pieces, orientation):
+        '''Checks if there is enough space to place a boat in the given
+        coordenates.'''
         if orientation == HORIZONTAL:
-            if self.rows[row] < n_missing_tiles:
+            if self.n_boats_rows[row] < n_missing_pieces:
                 return False
             
             for i in range(length):
-                if self.get_value(row, col+i) == None and self.columns[col+i] in (0, COMPLETED):
+                if self.get_value(row, col+i) == None and self.n_pieces_cols[col+i] in (0, COMPLETED):
                     return False
             
 
         elif orientation == VERTICAL:
-            if self.columns[col] < n_missing_tiles:
+            if self.n_pieces_cols[col] < n_missing_pieces:
                 return False
             
             for i in range(length):
-                if self.get_value(row+i, col) == None and self.rows[row+i] in (0, COMPLETED):
+                if self.get_value(row+i, col) == None and self.n_boats_rows[row+i] in (0, COMPLETED):
                     return False
         return True
 
 
     def check_rest_of_boat(self ,row, col, length, orientation):
-        n_missing_tiles = length
+        '''Checks if the rest of the boat's information is valid to place
+        it in the given coordenates'''
+        n_missing_pieces = length
         priority = False
 
         if orientation == VERTICAL:
@@ -346,7 +358,7 @@ class Board:
             for i in range(length):
                 if self.get_value(row+i, col) != None and self.get_value(row+i, col).isupper():
                     priority = True
-                    n_missing_tiles -= 1
+                    n_missing_pieces -= 1
 
                 if i == length - 1  and self.get_value(row+i, col) != "B" and \
                     self.get_value(row+i, col) != None:
@@ -362,7 +374,7 @@ class Board:
             for i in range(length):
                 if self.get_value(row, col+i) != None and self.get_value(row, col+i).isupper():
                     priority = True
-                    n_missing_tiles -= 1
+                    n_missing_pieces -= 1
 
                 if i == length - 1  and (self.get_value(row, col+i) != "R" and \
                     self.get_value(row, col+i) != None):
@@ -373,16 +385,21 @@ class Board:
                 elif i not in (0, length -1) and self.get_value(row, col+i) != "M" and self.get_value(row, col+i) != None:
                     return (False, False) 
                             
-        return (self.available_space(row, col, length, n_missing_tiles, orientation), priority)
+        return (self.available_space(row, col, length, n_missing_pieces, orientation), priority)
             
 
     def valid_board(self):
+        '''Checks id the board is comparing the ramain number of pieces
+        left to place in each row with the number of empty spaces in the same
+        row, i.e., if there are less empty spaces than the number of pieces to
+        place in the same row, it's automatically impossible to fulfill the
+        objective.'''
         empty_spaces = 0
         for i in range(10):
             for j in range(10):
                 if self.get_value(i, j) == None:
                     empty_spaces += 1
-            if self.rows[i] != COMPLETED and self.rows[i] > empty_spaces:
+            if self.n_boats_rows[i] != COMPLETED and self.n_boats_rows[i] > empty_spaces:
                 return False 
             empty_spaces = 0
 
@@ -448,10 +465,12 @@ class Board:
         return poss_coord
 
     def empty_spaces(self):
+        '''Gives the value for the heurisitica function which is the number of
+        pieces left to place on the board'''
         empty_spaces = 0
         for i in range(10):
-            if self.rows[i] != COMPLETED:
-                empty_spaces += self.rows[i]
+            if self.n_boats_rows[i] != COMPLETED:
+                empty_spaces += self.n_boats_rows[i]
         return empty_spaces
 
 
@@ -468,19 +487,19 @@ class Board:
         """
         
 
-        rows = sys.stdin.readline().replace("\n", "").split("\t")
-        rows.pop(0)
-        rows = np.array([eval(row) for row in rows])
+        n_boats_rows = sys.stdin.readline().replace("\n", "").split("\t")
+        n_boats_rows.pop(0)
+        n_boats_rows = np.array([eval(row) for row in n_boats_rows])
         
-        columns = sys.stdin.readline().replace("\n", "").split("\t")
-        columns.pop(0)
-        columns = np.array([eval(row) for row in columns])
+        n_pieces_cols = sys.stdin.readline().replace("\n", "").split("\t")
+        n_pieces_cols.pop(0)
+        n_pieces_cols = np.array([eval(row) for row in n_pieces_cols])
         
         max = int(sys.stdin.readline())
 
         config = np.array([[None for x in range(10)] for y in range(10)])
         
-        inputBoard = Board(rows, columns, config, 1, 2 ,3, 4)
+        inputBoard = Board(n_boats_rows, n_pieces_cols, config, 1, 2 ,3, 4)
 
         for i in range(10):
             inputBoard.verify_complete(i, ROW)
@@ -572,7 +591,7 @@ class Bimaru(Problem):
         um estado objetivo. Deve verificar se todas as posições do tabuleiro
         estão preenchidas de acordo com as regras do problema."""
         for i in range(10):
-            if state.board.rows[i] != COMPLETED or state.board.columns[i] != COMPLETED or \
+            if state.board.n_boats_rows[i] != COMPLETED or state.board.n_pieces_cols[i] != COMPLETED or \
                 state.board.boatsFour != 0 or state.board.boatsThree != 0 or \
                 state.board.boatsTwo != 0 or state.board.boatsOne != 0:
                 return False
@@ -581,7 +600,7 @@ class Bimaru(Problem):
         # TODO
 
     def h(self, node: Node):
-        """Função heuristica utilizada para a procura A*."""
+        """Função heuristica utilizada para a procura RBFS."""
         return node.state.board.empty_spaces()
         # TODO
         pass
