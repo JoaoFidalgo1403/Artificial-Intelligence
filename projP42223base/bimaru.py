@@ -376,16 +376,26 @@ class Board:
         return (self.available_space(row, col, length, n_missing_tiles, orientation), priority)
             
 
-    def possible_coords(self, length):
-        poss_coord = []
+    def valid_board(self):
+        empty_spaces = 0
         for i in range(10):
             for j in range(10):
+                if self.get_value(i, j) == None:
+                    empty_spaces += 1
+            if self.rows[i] != COMPLETED and self.rows[i] > empty_spaces:
+                return False 
+            empty_spaces = 0
 
-                '''if i == 7 and j == 8:
-                    print(self.get_value(i, j) == "T") 
-                    print(i + length - 1 <= LIM_MAX)
-                    print(self.check_rest_of_boat(i, j, length, VERTICAL))
-                    '''
+        return True
+
+    def possible_coords(self, length):
+        poss_coord = []
+
+        if not self.valid_board():
+            return []
+        
+        for i in range(10):
+            for j in range(10):
 
                 if (self.get_value(i, j) == None or \
                  self.get_value(i, j) == "L" ) and \
@@ -435,7 +445,6 @@ class Board:
                             else:
                                 poss_coord.insert(0, ("Vertical_2", (i, j)))
 
-        #print("actions: ", poss_coord)
         return poss_coord
 
     def empty_spaces(self):
@@ -498,16 +507,8 @@ class Board:
                 inputBoard.decrease_value(hint[0], hint[1])
                 inputBoard.decrease_n_of_boats(1)
 
-
-
-
         for h in hints:
             inputBoard.clear_around(h[0], h[1], h[2])
-
-        #print("R", inputBoard.rows, "C", inputBoard.columns)
-
-        #print(inputBoard.config)
-
 
         return inputBoard      
 
@@ -600,7 +601,6 @@ if __name__ == "__main__":
 
     board = Board.parse_instance()
     problem = Bimaru(board)
-    #solution_node = depth_first_tree_search(problem)
     solution_node = recursive_best_first_search(problem, problem.h)
     solution_node.state.board.__str__()
     
