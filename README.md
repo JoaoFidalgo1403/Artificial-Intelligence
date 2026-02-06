@@ -1,1 +1,1 @@
-A* Based Algorithm to solve a Battleships Logic Puzzle
+A* Based Algorithm to solve a Bimaru game (Battleships Logic Puzzle)
