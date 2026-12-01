@@ -8,7 +8,6 @@
 
 import numpy as np
 import sys
-from uu import Error
 from search import (
     Problem,
     Node,
@@ -126,7 +125,7 @@ class Board:
             else:
                 return (self.get_value(row-1,col), self.get_value(row+1,col))
         else:
-            return Error
+            return (None, None)
 
     def adjacent_horizontal_values(self, row: int, col: int) -> (str, str):
         """Devolve os valores imediatamente à esquerda e à direita,
@@ -140,7 +139,7 @@ class Board:
             else:
                 return (self.get_value(row,col-1), self.get_value(row,col+1))
         else:
-            return Error
+            return (None, None)
         
 
     def __str__(self) -> str:
